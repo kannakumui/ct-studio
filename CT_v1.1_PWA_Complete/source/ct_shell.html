@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f5f8">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="CT Studio：离线人工节拍测量、分步骤计时与交互分析报表。">
+<title>CT Studio · 人工节拍测量</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<div class="accent-strip" aria-hidden="true"></div>
+<header class="app-header">
+  <div class="brand"><span class="brand-icon" aria-hidden="true" data-icon="timer"></span><div><h1>CT Studio<span class="version">01</span></h1><p>人工节拍测量 <span class="brand-kicker">/ MEASURE & UNDERSTAND</span></p></div></div>
+  <div class="header-actions">
+    <span id="save-status" class="save-status"><i></i>已本地保存</span>
+    <button id="demo-toggle" class="demo-toggle" data-tip="查看示例报表；示例与正式测量分别保存" aria-pressed="true"><span data-icon="sparkles"></span><span id="demo-text">示例演示</span></button>
+    <button id="theme-toggle" class="icon-btn theme-button" aria-label="切换夜间模式" data-tip="切换日间 / 夜间模式"><span data-icon="moon"></span></button>
+    <button id="settings-btn" class="icon-btn" aria-label="测量设置" data-tip="项目、目标 CT、计时模式与测量批次"><span data-icon="settings"></span></button>
+    <button id="export-btn" class="btn export-button" aria-label="导出数据"><span data-icon="download"></span><span class="desktop-label">导出数据</span></button>
+  </div>
+</header>
+
+<main class="workspace" id="workspace">
+  <section class="measure-pane panel" id="measure-pane" aria-label="计时工具">
+    <div class="panel-heading"><div class="eyebrow">01 / LIVE MEASUREMENT</div><span class="state-tag" id="timer-status">待开始</span></div>
+    <div class="measure-heading"><h2>现场测量</h2><button class="text-btn" id="edit-context">编辑 <span data-icon="chevron"></span></button></div>
+    <div class="context-line"><span class="project-chip" id="project-chip">WTS</span><span id="operation-chip">OP 10</span><span class="context-dot">·</span><span id="session-chip">测量 01</span></div>
+    <div class="mode-switch" role="group" aria-label="计时模式">
+      <button data-mode="continuous" class="active">连续计时</button><button data-mode="single">单次计时</button><button data-mode="steps">分步骤</button>
+    </div>
+    <div class="timer-ring" id="timer-ring">
+      <svg class="ring-art" viewBox="0 0 264 264" aria-hidden="true"><circle class="ring-track" cx="132" cy="132" r="119"/><circle class="ring-progress" id="ring-progress" cx="132" cy="132" r="119" pathLength="100"/><circle class="ring-inner" cx="132" cy="132" r="105"/></svg>
+      <div class="timer-content"><span class="timer-label" id="cycle-label">准备记录第 01 次</span><div class="timer-value" id="timer-value" role="timer" aria-label="当前循环时间" aria-live="off">00:00<span>.00</span></div><span class="timer-unit">MIN : SEC <span>/</span> 1/100</span><span class="target-tag" id="target-tag">目标 CT <strong>45.00 s</strong></span></div>
+    </div>
+    <div id="step-progress" class="step-progress" hidden></div>
+    <div class="timer-actions">
+      <button class="primary-btn" id="primary-btn"><span data-icon="play"></span><span id="primary-label">开始测量</span><kbd>Space</kbd></button>
+      <div class="secondary-actions"><button class="btn" id="pause-btn" disabled><span data-icon="pause"></span><span id="pause-label">暂停</span></button><button class="btn" id="undo-btn" disabled><span data-icon="undo"></span>撤销</button><button class="icon-btn reset-button" id="reset-btn" aria-label="当前计时归零" data-tip="仅将当前未完成的计时归零；保留测量记录" disabled><span data-icon="reset"></span></button></div>
+    </div>
+    <p class="timer-hint" id="timer-hint">点击开始，准备记录你的第一个循环。</p>
+    <div class="measure-summary"><div><span>有效样本</span><strong id="mini-count">0<small>次</small></strong></div><div><span>平均 CT</span><strong id="mini-mean">—<small>s</small></strong></div></div>
+    <div class="recent-heading"><h3>最近记录</h3><span id="recent-source">示例数据</span></div>
+    <div class="recent-list" id="recent-list"></div>
+    <div class="measure-footer"><span data-icon="keyboard"></span><span><kbd>Space</kbd> 开始 / 计次 <span class="footer-separator">·</span> <kbd>P</kbd> 暂停</span><button id="help-btn" class="icon-btn" aria-label="使用说明" data-tip="使用说明与计时口径"><span data-icon="help"></span></button></div>
+    <button class="swipe-hint" id="open-reports">右滑查看数据报表 <span data-icon="arrow"></span></button>
+  </section>
+
+  <section class="report-pane" id="report-pane" aria-label="数据报表">
+    <div class="report-heading"><div><div class="eyebrow">02 / ANALYTICS</div><h2>每一秒，都有依据。<span id="data-source" class="source-tag">示例数据</span></h2></div><p class="report-guidance"><span data-icon="pointer"></span>点击卡片聚焦 · 悬停查看数值</p><button class="mobile-back text-btn" id="back-to-timer"><span data-icon="arrow"></span>计时</button></div>
+    <div class="kpi-grid">
+      <article class="kpi-card kpi-featured"><div class="kpi-label">平均 CT <button class="info-btn" aria-label="平均 CT 说明" data-tip="所有有效循环的算术平均值；已剔除记录不参与统计"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-mean">—<small>s</small></div><div class="kpi-foot" id="kpi-mean-foot">等待测量</div></article>
+      <article class="kpi-card"><div class="kpi-label">有效样本 <button class="info-btn" aria-label="有效样本说明" data-tip="总记录数减去剔除记录数；原始数据始终保留"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-count">0<small>次</small></div><div class="kpi-foot" id="kpi-count-foot">累计 0 次记录</div></article>
+      <article class="kpi-card"><div class="kpi-label">目标达成率 <button class="info-btn" aria-label="目标达成率说明" data-tip="有效样本中 CT ≤ 目标 CT 的比例；不是产品合格率"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-pass">—<small>%</small></div><div class="kpi-foot" id="kpi-pass-foot">目标 ≤ 45.00 s</div></article>
+      <article class="kpi-card"><div class="kpi-label">节拍波动 <button class="info-btn" aria-label="节拍波动说明" data-tip="样本标准差，分母 n−1；至少需要 2 个有效样本"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-sd">—<small>s</small></div><div class="kpi-foot" id="kpi-sd-foot">样本标准差</div></article>
+    </div>
+    <div class="charts-grid">
+      <article class="chart-card trend-card" data-chart="trend"><button class="chart-heading" data-focus="trend"><div><h3><span class="chart-dot"></span>CT 波动趋势</h3><p>每个循环的节拍变化</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-trend"></div></article>
+      <article class="chart-card" data-chart="histogram"><button class="chart-heading" data-focus="histogram"><div><h3>节拍分布</h3><p>看见数据的集中区间</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-histogram"></div></article>
+      <article class="chart-card" data-chart="steps"><button class="chart-heading" data-focus="steps"><div><h3>步骤时间构成</h3><p id="step-subtitle">找到耗时最长的环节</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-steps"></div></article>
+      <article class="chart-card" data-chart="box"><button class="chart-heading" data-focus="box"><div><h3>离散与异常</h3><p>中位数 · 四分位 · 离群点</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-box"></div></article>
+      <article class="chart-card" data-chart="comparison"><button class="chart-heading" data-focus="comparison"><div><h3>参考基准对比</h3><p>实测均值 vs. 自定义参考 CT</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-comparison"></div></article>
+      <article class="chart-card" data-chart="capacity"><button class="chart-heading" data-focus="capacity"><div><h3>理论小时产能</h3><p>按单件循环估算，未计停机</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-capacity"></div></article>
+      <article class="records-card panel"><div class="records-heading"><div><h3>测量记录<span id="record-count">0</span></h3><p>点击记录可编辑备注、剔除或恢复</p></div><div class="records-tools"><button id="records-all" class="text-btn">全部记录 <span data-icon="expand"></span></button><button class="btn compact" id="manual-add"><span data-icon="plus"></span>补录</button></div></div><div class="table-scroll" id="records-scroll"><table class="records-table"><thead><tr><th>序号</th><th>CT / s</th><th>相对目标</th><th>记录时间</th><th>状态 / 备注</th><th><span class="sr-only">操作</span></th></tr></thead><tbody id="records-body"></tbody></table></div></article>
+    </div>
+    <div class="report-bottom"><span id="report-caption">示例数据仅用于体验界面</span><span>CT STUDIO <span class="mono">1.0</span><span class="bottom-separator">/</span>本地离线</span></div>
+  </section>
+</main>
+
+<nav class="mobile-nav" aria-label="手机工作区"><button id="nav-timer" class="active" aria-current="page"><span data-icon="timer"></span><span>计时工具</span><small>01</small></button><button id="nav-reports"><span data-icon="chart"></span><span>数据报表</span><small>02</small></button></nav>
+
+<dialog id="settings-dialog" class="modal settings-modal"><form id="settings-form"><div class="modal-heading"><div><div class="eyebrow">MEASUREMENT SETUP</div><h2>测量设置</h2></div><button type="button" class="icon-btn" data-close="settings-dialog" aria-label="关闭设置"><span data-icon="close"></span></button></div><div class="modal-body"><label class="field">测量批次<select id="session-select"></select></label><div class="form-grid"><label class="field">项目 / 设备<input id="project-input" maxlength="60" required placeholder="WTS"></label><label class="field">工序<input id="operation-input" maxlength="60" required placeholder="OP 10"></label><label class="field">目标 CT <span class="field-unit">秒</span><input id="target-input" type="number" min="0.01" max="86400" step="0.01" required inputmode="decimal"></label><label class="field">参考 CT <span class="field-unit">秒，可留空</span><input id="baseline-input" type="number" min="0.01" max="86400" step="0.01" inputmode="decimal"></label><label class="field">测量人<input id="operator-input" maxlength="60" placeholder="选填"></label><label class="field">模式<select id="mode-input"><option value="continuous">连续 CT 计时</option><option value="single">单次计时</option><option value="steps">分步骤计时</option></select></label></div><label class="field">步骤名称 <span class="field-unit">按顺序，每行一个</span><textarea id="steps-input" rows="4" maxlength="1200"></textarea></label><div class="setting-note"><span data-icon="info"></span><p>参考 CT 用于与实测均值比较。每个循环默认对应 1 件；步骤报表只统计步骤完整、顺序一致的记录。</p></div><div class="setting-row"><span>声音提示<span class="field-unit">每次计次发出短提示音</span></span><label class="switch"><input id="sound-input" type="checkbox"><span></span></label></div><div class="setting-row"><span>日间 / 夜间模式</span><button id="settings-theme" type="button" class="btn compact">切换主题</button></div><p id="settings-error" class="form-error" role="alert"></p></div><div class="modal-footer"><button id="new-session" type="button" class="btn"><span data-icon="plus"></span>新建测量</button><button type="submit" class="btn solid">保存设置</button></div></form></dialog>
+
+<dialog id="focus-dialog" class="modal focus-modal"><div class="modal-heading"><div><div class="eyebrow" id="focus-context">WTS / OP 10</div><h2 id="focus-title">CT 波动趋势</h2></div><div class="modal-header-actions"><button id="chart-export" class="btn compact"><span data-icon="image"></span>导出 PNG</button><button class="icon-btn" data-close="focus-dialog" aria-label="关闭图表聚焦"><span data-icon="close"></span></button></div></div><div class="focus-stats" id="focus-stats"></div><div id="focus-chart" class="focus-chart"></div><div class="focus-description" id="focus-description"></div><div class="focus-footer"><span>悬停或轻触图形查看数值</span><span id="focus-source"></span></div></dialog>
+
+<dialog id="record-dialog" class="modal record-modal"><form id="record-form"><div class="modal-heading"><div><div class="eyebrow">MEASUREMENT RECORD</div><h2 id="record-title">补录测量</h2></div><button type="button" class="icon-btn" data-close="record-dialog" aria-label="关闭记录编辑"><span data-icon="close"></span></button></div><div class="modal-body"><div class="form-grid"><label class="field">CT <span class="field-unit">秒</span><input id="record-ct" type="number" step="0.01" min="0.01" max="86400" required inputmode="decimal"></label><label class="field">统计状态<select id="record-excluded"><option value="false">计入统计</option><option value="true">剔除（保留原始记录）</option></select></label></div><label class="field">备注<textarea id="record-note" rows="3" maxlength="600" placeholder="例如：换料等待、操作中断、测量误触"></textarea></label><div class="record-step-detail" id="record-step-detail"></div><p class="form-error" id="record-error" role="alert"></p></div><div class="modal-footer"><span id="record-at" class="muted"></span><button type="submit" class="btn solid">保存记录</button></div></form></dialog>
+
+<dialog id="all-records-dialog" class="modal all-records-modal"><div class="modal-heading"><div><div class="eyebrow">RAW DATA</div><h2>全部测量记录</h2></div><button class="icon-btn" data-close="all-records-dialog" aria-label="关闭全部记录"><span data-icon="close"></span></button></div><div class="all-records-tools"><label class="search-field"><span data-icon="search"></span><input id="record-search" placeholder="搜索序号或备注" aria-label="搜索测量记录"></label><span id="all-records-summary"></span></div><div class="all-records-table-wrap"><table class="records-table"><thead><tr><th>序号</th><th>CT / s</th><th>相对目标</th><th>时间</th><th>状态 / 备注</th><th></th></tr></thead><tbody id="all-records-body"></tbody></table></div></dialog>
+
+<dialog id="export-dialog" class="modal export-modal"><div class="modal-heading"><div><div class="eyebrow">EXPORT & BACKUP</div><h2>带走你的测量结果</h2></div><button class="icon-btn" data-close="export-dialog" aria-label="关闭导出"><span data-icon="close"></span></button></div><div class="modal-body"><div class="export-source" id="export-source"></div><div class="export-options"><button data-export="xlsx"><span class="export-option-icon" data-icon="sheet"></span><span><strong>Excel 工作簿</strong><small>汇总、原始记录与步骤明细 · .xlsx</small></span><span data-icon="arrow"></span></button><button data-export="csv"><span class="export-option-icon" data-icon="table"></span><span><strong>原始数据 CSV</strong><small>用于 Excel、Power BI 等工具</small></span><span data-icon="arrow"></span></button><button data-export="pdf"><span class="export-option-icon" data-icon="print"></span><span><strong>打印 / 保存 PDF</strong><small>当前总览与全部测量记录</small></span><span data-icon="arrow"></span></button><button data-export="json"><span class="export-option-icon" data-icon="archive"></span><span><strong>完整测量备份</strong><small>保留所有正式批次、设置与记录 · .json</small></span><span data-icon="arrow"></span></button></div><button class="import-button" id="import-btn"><span data-icon="upload"></span>从 JSON 备份恢复批次</button><input type="file" id="import-input" accept=".json,application/json" hidden><p class="export-footnote">数据仅存于当前浏览器。建议完成测量后导出备份；导入时会新增批次。</p></div></dialog>
+
+<dialog id="help-dialog" class="modal help-modal"><div class="modal-heading"><div><div class="eyebrow">QUICK GUIDE</div><h2>从第一次计时开始</h2></div><button class="icon-btn" data-close="help-dialog" aria-label="关闭说明"><span data-icon="close"></span></button></div><div class="modal-body help-body"><div class="help-step"><b>01</b><div><h3>设好测量对象</h3><p>在设置中填写设备、工序与目标 CT。一个测量批次建议只记录同一种工艺条件。</p></div></div><div class="help-step"><b>02</b><div><h3>开始，然后每循环按一次</h3><p>连续模式会记录上一循环并立即开始下一循环；单次模式在记录后停止；分步骤模式按设定顺序逐步记录。</p></div></div><div class="help-step"><b>03</b><div><h3>查看数据，保留现场备注</h3><p>手机右滑看报表、左滑回到计时。电脑点击任一图表卡片放大；悬停数据点查看数值。剔除数据会保留原始记录。</p></div></div><div class="help-step"><b>04</b><div><h3>导出，再开始下一批</h3><p>Excel 保留全部明细，JSON 可恢复所有测量批次。在设置中“新建测量”会保留已有批次。</p></div></div><div class="help-note"><h3>计时与分析口径</h3><p>计时基于高精度时钟，显示到 0.01 秒；显示精度不代表人工测量精度。暂停期间不累计。切换应用内的报表不影响计时；离开浏览器或锁屏会自动暂停，返回后需继续。异常关闭后恢复为暂停状态。</p><p>参考对比使用手动填写的参考值；理论产能按 1 件 / 循环计算，未计停机、良率或 OEE。箱线图的离群点只是统计提示，不会自动删除。</p><p>演示数据与正式测量隔离。页面无需联网；不同设备、浏览器和文件副本之间不会自动同步。</p></div></div></dialog>
+
+<dialog id="confirm-dialog" class="modal confirm-modal"><div class="modal-heading"><h2 id="confirm-title">当前计时归零？</h2></div><div class="modal-body"><p id="confirm-copy">当前未完成的循环将被清除，已完成的记录会保留。</p></div><div class="modal-footer"><button class="btn" id="confirm-cancel">取消</button><button class="btn solid" id="confirm-ok">确认归零</button></div></dialog>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div><div class="toast" id="toast" role="status" aria-live="polite" hidden><span data-icon="check"></span><span id="toast-text"></span><button id="toast-action" hidden></button></div>
+<section class="print-summary" id="print-summary"></section>
+<script>/*__CHARTS__*/</script><script>/*__EXPORT__*/</script><script>/*__APP__*/</script>
+</body></html>
