@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f5f8">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="CT Studio：离线人工节拍测量、分步骤计时与交互分析报表。">
+<title>CT Studio · 人工节拍测量</title>
+<style>:root{--bg:#f2f5f8;--surface:#fff;--surface-soft:#f7f9fb;--ink:#182a3a;--muted:#687d8f;--line:#e7edf1;--primary:#007bc0;--primary-dark:#006aa7;--primary-soft:#eaf5fc;--chart-blue:#007bc0;--chart-teal:#168e86;--chart-purple:#9e66be;--chart-amber:#c1872f;--red:#d5424a;--green:#168469;--shadow:0 5px 20px #253c5010;--radius:20px;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color-scheme:light}
+[data-theme=dark]{--bg:#0e1720;--surface:#17232f;--surface-soft:#1d2d3b;--ink:#e6eef5;--muted:#98aaba;--line:#2c3a47;--primary:#3ca9e9;--primary-dark:#1386c8;--primary-soft:#1b3b50;--chart-blue:#55b8f2;--chart-teal:#4ac7b6;--chart-purple:#bd91e5;--chart-amber:#e4b464;--red:#ef7d83;--green:#5ccaa6;--shadow:0 5px 25px #0002;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:var(--font);font-size:13px;color:var(--ink);background:var(--bg)}body{height:100dvh;overflow:hidden}button,input,select,textarea{font:inherit}button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.38;cursor:not-allowed}button,input,textarea,select{outline-offset:3px}button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #42a7e5}button{touch-action:manipulation}a{color:var(--primary)}h1,h2,h3,p{margin:0}h2{font-size:21px;font-weight:650;letter-spacing:-.7px}h3{font-size:13px;font-weight:650}svg{display:block}.icon{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}.mono,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.muted{color:var(--muted)}
+.accent-strip{height:4px;background:linear-gradient(90deg,#e20015 0 21%,#9e2896 21% 37%,#007bc0 37% 67%,#18837e 67% 86%,#7aa942 86%);position:relative;z-index:6}.app-header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 27px;border-bottom:1px solid var(--line);background:var(--surface);gap:20px}.brand{display:flex;gap:12px;align-items:center;flex-shrink:0}.brand-icon{display:grid;place-items:center;width:43px;height:43px;color:var(--primary);border:1.5px solid var(--line);border-radius:15px;background:var(--surface-soft)}.brand-icon .icon{width:27px;height:27px;stroke-width:1.6}.brand h1{font-size:23px;line-height:1.15;font-weight:720;letter-spacing:-1px}.brand p{font-size:10px;color:var(--muted);letter-spacing:.2px;margin-top:5px}.brand-kicker{font-size:8px;letter-spacing:1.4px;margin-left:6px}.version{vertical-align:top;font-size:9px;letter-spacing:.7px;border:1px solid var(--line);padding:2px 4px;border-radius:4px;margin-left:8px;color:var(--muted)}.header-actions{display:flex;align-items:center;gap:9px}.save-status{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-right:8px}.save-status i{width:5px;height:5px;border-radius:50%;background:var(--green)}.save-status.error{color:var(--red)}.save-status.error i{background:var(--red)}.btn,.icon-btn,.demo-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:38px;padding:8px 13px;font-weight:550;white-space:nowrap;transition:background .16s,border-color .16s,transform .16s}.icon-btn{width:38px;padding:0;flex-shrink:0}.btn:hover,.icon-btn:hover{background:var(--surface-soft);border-color:#007bc045}.btn:active:not(:disabled),.icon-btn:active:not(:disabled),.primary-btn:active{transform:scale(.97)}.btn.solid,.export-button{background:var(--primary);color:#fff;border-color:var(--primary)}.btn.solid:hover,.export-button:hover{background:var(--primary-dark)}.demo-toggle{border-color:#cae5f6;background:var(--primary-soft);color:var(--primary);font-size:11px;min-height:34px;border-radius:9px}.demo-toggle .icon{width:15px;height:15px}.demo-toggle:not(.is-demo){background:var(--surface-soft);color:var(--muted);border-color:var(--line)}.eyebrow{font-size:9px;letter-spacing:1.8px;color:var(--muted);font-weight:650}.text-btn{border:0;background:none;color:var(--muted);display:flex;align-items:center;gap:3px;font-size:11px;padding:4px 0}.text-btn:hover{color:var(--primary)}.text-btn .icon{height:13px;width:13px}.workspace{padding:20px 24px 14px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;height:calc(100dvh - 80px);max-width:1920px;margin:auto;min-height:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.measure-pane{padding:22px 22px 0;display:flex;flex-direction:column;min-height:0;position:relative;overflow:auto;scrollbar-width:thin}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:22px}.state-tag{display:flex;gap:5px;align-items:center;background:var(--surface-soft);color:var(--muted);border-radius:6px;font-size:10px;padding:4px 6px;white-space:nowrap}.state-tag::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor}.state-tag.running{color:var(--primary);background:var(--primary-soft)}.state-tag.paused{color:#aa792d;background:#aa792d15}.measure-heading{display:flex;justify-content:space-between;align-items:center;margin:15px 0 11px}.context-line{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);min-height:27px;white-space:nowrap;min-width:0;overflow:hidden}.context-line>span{overflow:hidden;text-overflow:ellipsis;flex-shrink:1}.context-dot{opacity:.6}.project-chip{background:var(--surface-soft);border:1px solid var(--line);padding:5px 8px;border-radius:6px;color:var(--ink);font-size:11px;font-weight:650}.mode-switch{display:flex;padding:4px;border-radius:11px;background:var(--surface-soft);border:1px solid var(--line);gap:3px;margin-top:18px;flex-shrink:0}.mode-switch button{flex:1;min-width:0;padding:7px 0;border-radius:8px;font-size:11px;border:0;background:none;color:var(--muted);transition:background .16s,color .16s}.mode-switch .active{background:var(--surface);color:var(--primary);font-weight:650;box-shadow:0 1px 5px #233b5010}.timer-ring{width:100%;aspect-ratio:1;position:relative;margin:15px auto 14px;max-width:264px;flex-shrink:0}.ring-art{width:100%;height:100%;position:absolute}.ring-track{fill:none;stroke:var(--line);stroke-width:4}.ring-inner{fill:var(--surface);stroke:var(--line);stroke-width:.6;stroke-dasharray:1.5 8}.ring-progress{stroke:var(--primary);stroke-width:4;fill:none;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke .2s}.timer-ring.over-target .ring-progress{stroke:var(--red)}.timer-ring.over-target .target-tag{color:var(--red);background:#d5424a0d}.timer-content{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}.timer-label{font-size:10px;color:var(--muted);letter-spacing:.2px;margin-bottom:12px}.timer-value{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";font-size:41px;letter-spacing:-2px;font-weight:480;line-height:1.1;font-family:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace}.timer-value>span{font-size:26px;letter-spacing:-1.5px;color:var(--muted);font-weight:400}.timer-value.long{font-size:32px}.timer-unit{font-size:8px;letter-spacing:2.2px;color:var(--muted);margin-top:9px}.timer-unit span{padding:0 4px;opacity:.4}.target-tag{margin-top:17px;padding:5px 10px;border-radius:20px;background:var(--primary-soft);color:var(--primary);font-size:9px;display:flex;gap:7px;align-items:center}.target-tag strong{font-size:10px;font-weight:650;letter-spacing:.2px}.timer-actions{flex-shrink:0}.primary-btn{width:100%;height:52px;border-radius:13px;border:0;background:var(--primary);color:white;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 5px 12px #007bc018;font-size:14px;font-weight:600;transition:background .16s,transform .16s;position:relative}.primary-btn:hover{background:var(--primary-dark)}.primary-btn .icon{width:18px;height:18px}.primary-btn kbd{position:absolute;right:12px;padding:2px 5px;border-radius:4px;border:1px solid #ffffff50;font-size:8px;color:#ffffffa6;font-weight:400}.secondary-actions{display:grid;grid-template-columns:1fr 1fr 38px;gap:7px;margin-top:9px}.secondary-actions .btn{font-size:11px;min-height:38px;padding:8px 5px;background:var(--surface-soft)}.secondary-actions .icon{width:15px;height:15px}.timer-hint{font-size:10px;line-height:1.55;color:var(--muted);margin:11px 0 18px;min-height:16px;text-align:center}.measure-summary{display:grid;grid-template-columns:1fr 1fr;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);gap:14px}.measure-summary>div+div{border-left:1px solid var(--line);padding-left:20px}.measure-summary span{color:var(--muted);font-size:10px;display:block}.measure-summary strong{font-size:24px;font-weight:550;display:block;margin-top:6px;line-height:1.2;font-variant-numeric:tabular-nums}.measure-summary small{font-size:10px;color:var(--muted);font-weight:400;margin-left:5px}.recent-heading{display:flex;justify-content:space-between;align-items:center;margin:16px 0 5px}.recent-heading h3{font-size:11px}.recent-heading>span{font-size:9px;color:var(--muted)}.recent-list{flex:1;min-height:80px;padding-bottom:6px}.recent-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:15px;padding:9px 0;font-size:10px;border-bottom:1px solid var(--line)}.recent-row:last-child{border:0}.recent-row>span{color:var(--muted)}.recent-row strong{font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}.recent-row small{font-size:10px;color:var(--green)}.recent-row small.slow{color:var(--red)}.empty-recent{color:var(--muted);font-size:11px;text-align:center;padding:16px 0;line-height:1.8}.measure-footer{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 0;margin-top:auto;border-top:1px solid var(--line);font-size:8px;color:var(--muted);flex-shrink:0}.measure-footer>.icon{width:14px;height:14px}.measure-footer .icon-btn{width:23px;height:23px;min-height:23px;border:0;background:none;margin-left:auto}.measure-footer .icon-btn .icon{width:14px;height:14px}.measure-footer kbd{font-size:9px}.footer-separator{margin:0 3px;opacity:.5}.swipe-hint,.mobile-nav,.mobile-back{display:none}.step-progress{margin:-4px 0 12px;max-height:72px;overflow:auto;flex-shrink:0;scrollbar-width:thin}.step-current{font-size:10px;color:var(--primary);display:flex;justify-content:space-between;margin-bottom:6px}.step-pills{display:flex;gap:4px;flex-wrap:wrap}.step-pill{font-size:9px;background:var(--surface-soft);border-radius:5px;padding:4px 5px;border:1px solid var(--line);color:var(--muted)}.step-pill.current{color:var(--primary);border-color:var(--primary);background:var(--primary-soft)}.step-pill.done{color:var(--green)}
+.report-pane{display:flex;flex-direction:column;min-width:0;min-height:0;gap:13px}.report-heading{display:flex;align-items:end;justify-content:space-between;min-height:42px;padding:0 2px}.report-heading .eyebrow{font-size:8px;margin-bottom:5px;letter-spacing:1.5px}.report-heading h2{font-size:19px;display:flex;align-items:center;gap:11px;letter-spacing:-.4px}.source-tag{font-size:9px;background:var(--surface);border:1px solid var(--line);color:var(--muted);padding:4px 7px;border-radius:5px;letter-spacing:0;font-weight:400;white-space:nowrap}.source-tag.live{color:var(--green);border-color:#16846940;background:#1684690b}.report-guidance{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px;padding-bottom:3px}.report-guidance .icon{width:12px;height:12px}.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex-shrink:0}.kpi-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 17px 11px;box-shadow:var(--shadow);min-width:0;overflow:hidden}.kpi-featured{background:var(--primary-soft);border-color:#007bc022}.kpi-label{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);line-height:1}.kpi-featured .kpi-label{color:var(--primary)}.info-btn{padding:0;display:inline-flex;background:none;border:0;color:var(--muted);opacity:.7}.info-btn .icon{width:12px;height:12px}.kpi-number{font-size:30px;font-weight:550;letter-spacing:-.7px;line-height:1.2;margin-top:7px;font-variant-numeric:tabular-nums;white-space:nowrap}.kpi-featured .kpi-number{color:var(--primary)}.kpi-number small{font-size:11px;font-weight:400;color:var(--muted);margin-left:6px;letter-spacing:0}.kpi-foot{color:var(--muted);font-size:9px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi-featured .kpi-foot{color:var(--primary);opacity:.85}.charts-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(160px,1.15fr) minmax(156px,1fr) minmax(150px,.98fr);gap:12px}.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:0;min-width:0;transition:border-color .18s,box-shadow .18s;cursor:zoom-in}.chart-card:hover{border-color:#007bc050;box-shadow:0 5px 22px #1c477316}.chart-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0;background:transparent;border:0;width:100%;text-align:left;padding:15px 16px 1px;cursor:zoom-in}.chart-heading h3{display:flex;gap:6px;align-items:center;font-size:12px;letter-spacing:-.2px}.chart-dot{width:5px;height:5px;background:var(--primary);border-radius:50%}.chart-heading p{font-size:9px;color:var(--muted);margin-top:5px}.expand-icon{color:var(--muted);opacity:.5;background:var(--surface-soft);border-radius:5px;padding:3px;transition:opacity .18s}.expand-icon .icon{width:12px;height:12px}.chart-card:hover .expand-icon{opacity:1;color:var(--primary)}.chart-body{flex:1;min-height:0;padding:4px 9px 8px;position:relative}.chart-body>svg{width:100%;height:100%;overflow:visible}.chart-body [data-tip]{cursor:crosshair}.trend-card{grid-column:span 2}.report-bottom{font-size:8px;color:var(--muted);display:flex;justify-content:space-between;padding:0 3px;gap:12px;letter-spacing:.1px;min-height:10px;flex-shrink:0}.bottom-separator{margin:0 7px;opacity:.5}.records-card{grid-column:span 2;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:var(--shadow);border-radius:16px}.records-heading{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 8px;gap:10px}.records-heading h3{font-size:12px}.records-heading h3>span{font-size:9px;font-weight:500;margin-left:7px;background:var(--surface-soft);color:var(--muted);padding:2px 5px;border-radius:4px}.records-heading p{font-size:9px;color:var(--muted);margin-top:4px}.records-tools{display:flex;align-items:center;gap:12px}.compact{min-height:30px;font-size:10px;padding:5px 9px;border-radius:9px}.compact .icon{width:14px;height:14px}.table-scroll{flex:1;overflow:auto;min-height:0;scrollbar-width:thin;padding:0 10px 6px}.records-table{width:100%;border-collapse:collapse;font-size:10px;white-space:nowrap}.records-table th{text-align:left;font-size:9px;font-weight:500;color:var(--muted);padding:7px 8px;background:var(--surface-soft);position:sticky;top:0;z-index:1}.records-table th:first-child{border-radius:5px 0 0 5px}.records-table th:last-child{border-radius:0 5px 5px 0}.records-table td{padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;max-width:180px;overflow:hidden;text-overflow:ellipsis}.records-table tr:last-child td{border:0}.records-table tr[data-record]{cursor:pointer}.records-table tr[data-record]:hover{background:var(--surface-soft)}.records-table td.ct-cell{font-weight:650;font-size:11px}.delta-good{color:var(--green)}.delta-bad{color:var(--red)}.record-note{color:var(--muted);font-size:9px}.record-state{font-size:8px;border:1px solid var(--line);padding:2px 4px;border-radius:4px;margin-right:5px;color:var(--muted)}.record-state.valid{color:var(--green);border-color:#16846930;background:#16846908}.record-state.over{color:var(--red);border-color:#d5424a30;background:#d5424a08}.record-row.excluded{opacity:.5}.record-row.excluded .ct-cell{text-decoration:line-through}.row-edit{color:var(--muted);border:0;background:none;padding:0;display:flex}.row-edit .icon{width:12px;height:12px}.table-empty{text-align:center!important;padding:23px!important;color:var(--muted);font-size:11px}.empty-chart{height:100%;min-height:75px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:var(--muted);font-size:11px;gap:5px;padding:14px;line-height:1.7}.empty-chart strong{font-weight:500;color:var(--ink)}
+.modal{padding:0;border:1px solid var(--line);border-radius:23px;background:var(--surface);color:var(--ink);box-shadow:0 24px 100px #102a4460;max-height:calc(100dvh - 40px);width:min(540px,calc(100% - 32px));overflow:auto}.modal::backdrop{background:#10243b72;backdrop-filter:blur(5px)}.modal[open]{animation:modal-enter .19s cubic-bezier(.2,.8,.2,1)}@keyframes modal-enter{from{opacity:0}to{opacity:1}}.modal-heading{padding:23px 25px 18px;display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid var(--line)}.modal-heading .eyebrow{margin-bottom:7px;font-size:8px}.modal-heading h2{font-size:21px}.modal-heading .icon-btn{background:var(--surface-soft);border:0;border-radius:50%;width:33px;min-height:33px}.modal-body{padding:22px 25px}.modal-footer{padding:16px 25px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);background:var(--surface-soft);border-radius:0 0 23px 23px}.modal-footer .muted{font-size:11px}.field{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:550;position:relative;margin-bottom:15px}.field-unit{font-size:9px;color:var(--muted);font-weight:400}.field>.field-unit{position:absolute;right:0;top:1px}.field input,.field select,.field textarea,.search-field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--surface-soft);color:var(--ink);min-width:0;font-weight:400;resize:vertical;min-height:39px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}.field input:read-only{color:var(--muted)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.form-error{font-size:11px;color:var(--red);line-height:1.6;margin-top:8px}.form-error:empty{display:none}.setting-note{padding:12px;background:var(--primary-soft);border-radius:11px;display:flex;gap:9px;color:var(--primary);margin:0 0 10px;line-height:1.8;font-size:10px}.setting-note>.icon{width:15px;height:15px;margin-top:2px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;gap:15px}.setting-row .field-unit{display:block;margin-top:5px}.switch{position:relative;width:38px;height:23px;flex-shrink:0}.switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;z-index:1;cursor:pointer}.switch>span{display:block;width:38px;height:23px;border-radius:20px;background:var(--line);transition:background .2s}.switch>span::after{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0002;transition:transform .2s}.switch input:checked+span{background:var(--primary)}.switch input:checked+span::after{transform:translateX(15px)}.switch input:focus-visible+span{outline:3px solid var(--primary);outline-offset:3px}.focus-modal{width:min(1120px,calc(100% - 60px));overflow:visible}.modal-header-actions{display:flex;align-items:center;gap:12px}.focus-stats{display:flex;gap:30px;padding:18px 30px 0;flex-wrap:wrap}.focus-stats>span{display:flex;gap:7px;font-size:11px;color:var(--muted);align-items:center}.focus-stats strong{font-size:17px;color:var(--ink);font-weight:550}.focus-chart{height:min(52vh,460px);padding:20px 24px 8px;min-height:240px}.focus-chart>svg{height:100%;width:100%}.focus-description{margin:0 28px;padding:14px 16px;background:var(--surface-soft);border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:11px;line-height:1.8;max-height:110px;overflow:auto}.focus-footer{padding:16px 30px 20px;display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.record-step-detail{font-size:11px;line-height:1.8;color:var(--muted)}.record-step-detail div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}.all-records-modal{width:min(1050px,calc(100% - 32px))}.all-records-tools{padding:15px 25px;display:flex;align-items:center;justify-content:space-between;gap:15px;color:var(--muted);font-size:11px}.search-field{display:flex;align-items:center;gap:8px;width:260px}.search-field .icon{width:17px;height:17px}.search-field input{font-size:12px}.all-records-table-wrap{max-height:60vh;overflow:auto;padding:0 17px 20px}.all-records-table-wrap .records-table{font-size:12px}.all-records-table-wrap .records-table td{padding:12px 8px}.all-records-table-wrap .records-table th{font-size:10px}.export-source{font-size:12px;padding:11px 13px;border-radius:10px;background:var(--primary-soft);color:var(--primary);margin-bottom:14px;line-height:1.8}.export-options{display:flex;flex-direction:column;gap:9px}.export-options>button{display:flex;align-items:center;gap:13px;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:15px 14px;text-align:left}.export-options>button:hover{background:var(--surface-soft);border-color:var(--primary)}.export-option-icon{padding:9px;border-radius:10px;background:var(--surface-soft);color:var(--primary)}.export-options strong{font-size:13px;font-weight:550;display:block}.export-options small{display:block;font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}.export-options>button>.icon:last-child{margin-left:auto;width:15px;height:15px;color:var(--muted)}.import-button{width:100%;display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;padding:13px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-soft);color:var(--muted);margin-top:15px}.import-button .icon{width:16px;height:16px}.export-footnote{font-size:10px;color:var(--muted);line-height:1.7;margin-top:13px}.help-body{display:flex;flex-direction:column;gap:23px}.help-step{display:flex;gap:17px}.help-step>b{font-size:20px;color:var(--primary);font-weight:400;line-height:1.1}.help-step h3{font-size:13px;margin-bottom:7px}.help-step p,.help-note p{font-size:11px;line-height:1.85;color:var(--muted)}.help-note{background:var(--surface-soft);padding:17px;border-radius:12px}.help-note h3{margin-bottom:7px}.help-note p+p{margin-top:8px}.confirm-modal{width:min(430px,calc(100% - 32px))}.confirm-modal .modal-body{font-size:13px;line-height:1.8;color:var(--muted)}.confirm-modal .modal-footer{justify-content:flex-end}.tooltip{position:fixed;z-index:9999;pointer-events:none;background:#152b40f5;color:#f8fafc;padding:10px 13px;border:1px solid #ffffff1c;border-radius:10px;box-shadow:0 6px 25px #00152630;font-size:11px;line-height:1.75;white-space:pre-line;max-width:min(300px,calc(100vw - 20px));font-variant-numeric:tabular-nums}.toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);border:1px solid var(--line);padding:12px 17px;display:flex;align-items:center;gap:9px;border-radius:12px;box-shadow:0 10px 40px #0002;font-size:12px;max-width:calc(100% - 28px);line-height:1.5;width:max-content;animation:modal-enter .15s}.toast>.icon{width:16px;height:16px;color:var(--chart-teal)}.toast button{color:inherit;background:none;border:0;padding:0;margin-left:8px;text-decoration:underline;white-space:nowrap}.print-summary{display:none}
+@media(min-width:1600px){.workspace{grid-template-columns:330px minmax(0,1fr);padding:24px 28px 17px;gap:24px}.measure-pane{padding:25px 25px 0}.timer-ring{margin-block:23px}.chart-heading{padding:18px 20px 3px}.chart-body{padding:5px 13px 12px}.charts-grid{gap:15px}.kpi-card{padding:16px 20px 14px}.kpi-number{font-size:34px}.kpi-foot{font-size:10px}.chart-heading h3{font-size:14px}.chart-heading p{font-size:10px}.report-pane{gap:16px}.report-heading h2{font-size:22px}}
+@media(min-width:901px) and (max-height:820px){.app-header{height:66px}.workspace{height:calc(100dvh - 70px);padding:13px 19px 10px;gap:15px;grid-template-columns:276px minmax(0,1fr)}.measure-pane{padding:17px 17px 0}.measure-heading{margin:10px 0 8px}.mode-switch{margin-top:13px}.timer-ring{max-width:216px;margin:9px auto}.timer-value{font-size:36px}.timer-value>span{font-size:23px}.timer-label{margin-bottom:8px}.target-tag{margin-top:10px}.primary-btn{height:46px}.timer-hint{margin:9px 0 12px}.measure-summary{padding:11px 0}.measure-summary strong{font-size:21px}.recent-heading{margin-top:12px}.recent-row{padding:7px 0}.measure-footer{padding:8px 0}.report-pane{gap:10px}.report-heading{min-height:34px}.report-heading h2{font-size:17px}.kpi-card{padding:11px 13px 9px}.kpi-number{font-size:27px}.charts-grid{gap:10px;grid-template-rows:minmax(150px,1.15fr) minmax(140px,1fr) minmax(137px,.98fr)}.chart-heading{padding:12px 13px 0}.chart-heading h3{font-size:11px}.chart-heading p{font-size:8px}.chart-body{padding:2px 8px 6px}.records-heading{padding:11px 13px 6px}.report-bottom{font-size:7px}.step-progress{max-height:55px}.measure-pane.steps-mode .timer-ring{max-width:185px}.measure-pane.steps-mode .timer-value{font-size:31px}.measure-pane.steps-mode .timer-value>span{font-size:20px}}
+@media(min-width:901px) and (max-height:710px){body{overflow:auto}.workspace{height:645px;min-height:645px}.measure-pane{overflow:auto}}
+@media(min-width:901px) and (max-width:1199px){.workspace{grid-template-columns:250px minmax(0,1fr);padding-inline:14px;gap:13px}.measure-pane{padding-inline:15px}.report-guidance{display:none}.chart-heading p{font-size:8px}.chart-heading{padding-inline:12px}.kpi-card{padding-inline:12px}.kpi-foot{font-size:8px}.brand-kicker{display:none}.save-status{display:none}.records-heading p{display:none}.records-tools{gap:8px}.records-tools .text-btn{font-size:10px}.recent-row{gap:8px}.timer-value{font-size:35px}.timer-value>span{font-size:22px}.primary-btn kbd{display:none}.kpi-number{font-size:26px}.chart-body{padding-inline:4px}}
+@media(max-width:900px){body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;padding-bottom:calc(78px + env(safe-area-inset-bottom))}.app-header{height:65px;padding:0 17px;gap:10px;position:relative}.brand{gap:8px}.brand-icon{width:35px;height:35px;border-radius:12px}.brand-icon .icon{width:22px;height:22px}.brand h1{font-size:20px}.brand p{font-size:9px;margin-top:3px}.brand-kicker,.version,.save-status,.theme-button,.desktop-label{display:none}.header-actions{gap:6px}.header-actions .icon-btn,.export-button{width:33px;min-height:33px;height:33px;border-radius:10px;padding:0}.header-actions .icon{width:17px;height:17px}.demo-toggle{font-size:9px;min-height:29px;padding:5px 7px;border-radius:8px}.demo-toggle .icon{display:none}.workspace{display:block;height:auto;padding:16px;max-width:640px;min-height:0}.measure-pane{padding:20px 24px 0;overflow:visible;min-height:calc(100dvh - 179px);box-shadow:0 5px 25px #18364a07}.measure-heading{margin:13px 0 10px}.measure-heading h2{font-size:23px}.context-line{font-size:12px}.mode-switch{margin-top:17px;max-width:420px}.mode-switch button{font-size:12px;padding:8px 0}.timer-ring{max-width:282px;margin:15px auto 14px}.timer-value{font-size:48px;letter-spacing:-2px}.timer-value>span{font-size:30px}.timer-label{font-size:11px}.timer-unit{font-size:9px}.target-tag{font-size:10px}.target-tag strong{font-size:11px}.primary-btn{height:58px;font-size:16px;border-radius:15px}.primary-btn kbd{display:none}.secondary-actions{grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:10px}.secondary-actions .btn{height:43px;font-size:12px;border-radius:11px}.reset-button{width:44px;min-height:43px}.secondary-actions .icon{width:17px;height:17px}.timer-hint{font-size:11px;margin:11px 0 18px}.measure-summary{padding:16px 0}.measure-summary strong{font-size:26px}.measure-summary span{font-size:11px}.recent-heading{margin-top:17px}.recent-heading h3{font-size:12px}.recent-heading>span{font-size:10px}.recent-list{min-height:40px}.recent-row{padding:10px 0;font-size:11px}.recent-row strong{font-size:14px}.recent-row:nth-child(n+3){display:none}.measure-footer{display:none}.swipe-hint{display:flex;gap:9px;align-items:center;justify-content:center;font-size:11px;color:var(--muted);background:none;border:0;margin:auto 0 0;padding:17px 0}.swipe-hint .icon{width:16px;height:16px}.report-pane{display:none;gap:15px}.workspace.report-active .measure-pane{display:none}.workspace.report-active .report-pane{display:flex;animation:report-enter .22s cubic-bezier(.2,.7,.2,1)}.workspace.measure-return .measure-pane{animation:measure-enter .22s cubic-bezier(.2,.7,.2,1)}@keyframes report-enter{from{opacity:.4;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}@keyframes measure-enter{from{opacity:.4;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}.report-heading{padding:4px 2px 0;min-height:45px;align-items:center}.report-heading h2{font-size:18px;gap:8px}.report-heading .eyebrow{font-size:8px}.source-tag{font-size:8px;padding:3px 5px}.report-guidance{display:none}.mobile-back{display:flex;font-size:10px}.mobile-back .icon{transform:rotate(180deg)}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi-card{padding:15px 16px 13px;border-radius:14px}.kpi-label{font-size:11px}.kpi-number{font-size:31px;margin-top:9px}.kpi-foot{font-size:9px;margin-top:5px}.info-btn{padding:3px}.info-btn .icon{width:14px;height:14px}.charts-grid{display:flex;flex-direction:column;gap:13px;min-height:auto}.chart-card{height:237px;min-height:237px;border-radius:17px;cursor:auto}.trend-card{height:260px;min-height:260px}.chart-heading{padding:18px 18px 4px;cursor:pointer}.chart-heading h3{font-size:14px}.chart-heading p{font-size:10px;margin-top:6px}.expand-icon{padding:5px;opacity:1}.expand-icon .icon{width:14px;height:14px}.chart-body{padding:2px 10px 12px}.records-card{height:320px}.records-heading{padding:17px 16px 11px}.records-heading h3{font-size:13px}.records-heading p{font-size:9px;max-width:145px;line-height:1.5}.records-tools{gap:10px}.records-tools .text-btn{font-size:10px}.records-table{font-size:11px}.records-table td{padding:10px 8px}.records-table td:nth-child(4),.records-table th:nth-child(4){display:none}.records-table td:nth-child(5){max-width:110px}.report-bottom{font-size:8px;padding:0 2px}.mobile-nav{display:flex;gap:6px;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:470px;border:1px solid var(--line);background:var(--surface);box-shadow:0 8px 40px #15324b20;border-radius:20px;padding:6px;z-index:8}.mobile-nav button{display:flex;gap:9px;justify-content:center;align-items:center;flex:1;min-height:47px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-size:12px;transition:background .16s,color .16s}.mobile-nav button.active{color:var(--primary);background:var(--primary-soft);font-weight:650}.mobile-nav small{font-size:8px;opacity:.65;margin-left:6px}.mobile-nav .icon{width:19px;height:19px}.toast{bottom:calc(91px + env(safe-area-inset-bottom));font-size:11px}.modal{max-height:calc(100dvh - 28px);border-radius:20px;width:calc(100% - 24px)}.modal-heading{padding:19px 18px 15px}.modal-heading h2{font-size:20px}.modal-body{padding:18px}.modal-footer{padding:15px 18px;border-radius:0 0 20px 20px}.field input,.field select,.field textarea{font-size:16px;padding:10px}.field{font-size:11px}.form-grid{gap:0 11px}.focus-modal{overflow:auto}.focus-modal .modal-heading{gap:7px}.focus-modal .modal-heading h2{font-size:17px}.modal-header-actions{gap:7px}.focus-stats{padding:17px 18px 0;gap:11px 19px}.focus-stats>span{font-size:9px;gap:4px}.focus-stats strong{font-size:14px}.focus-chart{height:320px;min-height:200px;padding:15px 6px 0}.focus-description{margin:0 16px;font-size:11px;max-height:150px}.focus-footer{padding:13px 18px 17px;font-size:8px}.all-records-tools{padding:13px 17px;gap:8px;align-items:flex-start;flex-direction:column}.search-field{width:100%}.all-records-table-wrap{padding:0 8px 15px}.step-progress{max-height:90px}.step-current{font-size:11px}.step-pill{font-size:10px}.measure-pane.steps-mode .timer-ring{max-width:243px}.measure-pane.steps-mode .timer-value{font-size:42px}.measure-pane.steps-mode .timer-value>span{font-size:26px}}
+@media(max-width:900px) and (max-height:800px){.workspace{padding:12px}.measure-pane{padding:16px 20px 0;min-height:calc(100dvh - 164px)}.measure-heading{margin:9px 0 6px}.mode-switch{margin-top:12px}.timer-ring{max-width:228px;margin:8px auto 11px}.timer-value{font-size:40px}.timer-value>span{font-size:26px}.timer-label{font-size:10px;margin-bottom:8px}.timer-unit{font-size:8px}.target-tag{margin-top:12px;font-size:9px}.primary-btn{height:52px}.secondary-actions .btn,.reset-button{height:39px;min-height:39px}.timer-hint{font-size:10px;margin:9px 0 12px}.measure-summary{padding:12px 0}.measure-summary strong{font-size:23px}.recent-heading{margin-top:12px}.recent-list{min-height:30px}.recent-row{padding:8px 0}.recent-row:nth-child(n+2){display:none}.swipe-hint{padding:12px 0}.measure-pane.steps-mode .timer-ring{max-width:200px}.measure-pane.steps-mode .timer-value{font-size:34px}.measure-pane.steps-mode .timer-value>span{font-size:22px}.step-progress{max-height:70px}}
+@media(max-width:359px){.app-header{padding-inline:11px}.brand-icon{display:none}.brand h1{font-size:19px}.header-actions{gap:5px}.measure-pane{padding-inline:17px}.report-heading h2{font-size:16px}.source-tag{display:none}.modal-header-actions .compact{font-size:9px;padding:5px 7px}.modal-header-actions .compact>.icon{display:none}.records-tools{gap:6px}.records-tools .text-btn{font-size:9px}.kpi-card{padding:13px}.primary-btn{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}.modal[open],.workspace.report-active .report-pane,.workspace.measure-return .measure-pane{animation:modal-enter .12s linear}.btn,.icon-btn,.primary-btn,.switch>span::after{transition:background .12s,color .12s,opacity .12s}.btn:active:not(:disabled),.icon-btn:active:not(:disabled),.primary-btn:active{transform:none}}
+@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#111!important;padding:0;font-size:11px}.accent-strip,.app-header,.measure-pane,.mobile-nav,.report-guidance,.report-bottom,.modal,.toast,.tooltip,.mobile-back,.records-tools,.info-btn,.expand-icon,.records-card{display:none!important}.workspace{display:block;padding:0;height:auto;max-width:none}.report-pane,.workspace.report-active .report-pane{display:flex!important;gap:14px}.report-heading{padding:0}.report-heading h2{font-size:22px}.kpi-grid{grid-template-columns:repeat(4,1fr)}.kpi-card,.chart-card{box-shadow:none;break-inside:avoid;background:#fff!important;border-color:#d7dde2}.kpi-number{font-size:25px}.charts-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:12px}.chart-card,.trend-card{height:220px;min-height:220px;grid-column:auto}.chart-card:first-child{grid-column:span 2}.chart-heading{padding:13px 15px 0}.chart-body{height:160px}.print-summary{display:block;margin-top:20px;font-size:10px}.print-summary h2{margin-bottom:8px}.print-summary p{line-height:1.7;margin-bottom:12px}.print-summary table{width:100%;border-collapse:collapse}.print-summary td,.print-summary th{border:1px solid #ddd;padding:6px;text-align:left}.print-summary thead{display:table-header-group}.print-summary tr{break-inside:avoid}.source-tag{display:inline-block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:12mm}}
+@media(min-width:901px){.timer-ring{max-width:236px;margin-block:10px}.recent-row:nth-child(n+3){display:none}.recent-list{min-height:60px}}
+@media(min-width:901px) and (max-height:820px){.timer-ring{max-width:208px;margin-block:8px}}
+@media(max-width:900px){.workspace{touch-action:pan-y}.timer-ring{user-select:none;-webkit-user-select:none}}
+@media(max-width:900px){
+ .workspace{user-select:none;-webkit-user-select:none}.workspace input,.workspace textarea{user-select:text;-webkit-user-select:text}
+ .measure-pane>.panel-heading{position:absolute;right:24px;top:22px}.measure-pane>.panel-heading>.eyebrow{display:none}.measure-heading{margin-top:0;margin-bottom:10px}.measure-heading>#edit-context{display:none}
+ .measure-pane .recent-heading,.measure-pane .recent-list{display:none}.measure-pane .mode-switch{margin-top:13px}
+ .measure-pane .timer-ring{max-width:clamp(190px,calc(100dvh - 600px),248px);margin-block:10px}.measure-pane .timer-value{font-size:42px}.measure-pane .timer-value>span{font-size:27px}
+ .measure-summary{padding:14px 0}.swipe-hint{padding-block:15px}.header-actions .icon-btn,.export-button{width:38px;min-height:38px;height:38px}
+ .measure-pane.steps-mode .timer-ring{max-width:clamp(165px,calc(100dvh - 670px),218px)}.measure-pane.steps-mode .timer-value{font-size:34px}.measure-pane.steps-mode .timer-value>span{font-size:23px}
+}
+@media(max-width:900px) and (max-height:800px){.measure-pane>.panel-heading{top:17px;right:20px}.measure-pane .timer-value{font-size:35px}.measure-pane .timer-value>span{font-size:24px}.measure-summary{padding:12px 0}.swipe-hint{padding-block:12px}.measure-pane.steps-mode .timer-value{font-size:30px}.measure-pane.steps-mode .timer-value>span{font-size:21px}}
+@media(max-width:900px){.measure-pane .timer-ring{max-width:clamp(170px,calc(100dvh - 640px),220px)}.measure-pane.steps-mode .timer-ring{max-width:clamp(148px,calc(100dvh - 700px),178px)}.measure-pane.steps-mode .timer-value{font-size:30px}.measure-pane.steps-mode .timer-value>span{font-size:21px}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CT Studio">
+<style>.pwa-section{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft)}.pwa-section .setting-row{gap:10px;padding:0}.pwa-section .field-unit{display:block;margin-top:4px;white-space:normal;line-height:1.4}#pwa-instructions{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.6}@media(max-width:900px){body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}</style>
+</head>
+<body>
+<div class="accent-strip" aria-hidden="true"></div>
+<header class="app-header">
+  <div class="brand"><span class="brand-icon" aria-hidden="true" data-icon="timer"></span><div><h1>CT Studio<span class="version">1.1</span></h1><p>人工节拍测量 <span class="brand-kicker">/ MEASURE & UNDERSTAND</span></p></div></div>
+  <div class="header-actions">
+    <span id="save-status" class="save-status"><i></i>已本地保存</span>
+    <button id="demo-toggle" class="demo-toggle" data-tip="查看示例报表；示例与正式测量分别保存" aria-pressed="true"><span data-icon="sparkles"></span><span id="demo-text">示例演示</span></button>
+    <button id="theme-toggle" class="icon-btn theme-button" aria-label="切换夜间模式" data-tip="切换日间 / 夜间模式"><span data-icon="moon"></span></button>
+    <button id="settings-btn" class="icon-btn" aria-label="测量设置" data-tip="项目、目标 CT、计时模式与测量批次"><span data-icon="settings"></span></button>
+    <button id="export-btn" class="btn export-button" aria-label="导出数据"><span data-icon="download"></span><span class="desktop-label">导出数据</span></button>
+  </div>
+</header>
+
+<main class="workspace" id="workspace">
+  <section class="measure-pane panel" id="measure-pane" aria-label="计时工具">
+    <div class="panel-heading"><div class="eyebrow">01 / LIVE MEASUREMENT</div><span class="state-tag" id="timer-status">待开始</span></div>
+    <div class="measure-heading"><h2>现场测量</h2><button class="text-btn" id="edit-context">编辑 <span data-icon="chevron"></span></button></div>
+    <div class="context-line"><span class="project-chip" id="project-chip">WTS</span><span id="operation-chip">OP 10</span><span class="context-dot">·</span><span id="session-chip">测量 01</span></div>
+    <div class="mode-switch" role="group" aria-label="计时模式">
+      <button data-mode="continuous" class="active">连续计时</button><button data-mode="single">单次计时</button><button data-mode="steps">分步骤</button>
+    </div>
+    <div class="timer-ring" id="timer-ring">
+      <svg class="ring-art" viewBox="0 0 264 264" aria-hidden="true"><circle class="ring-track" cx="132" cy="132" r="119"/><circle class="ring-progress" id="ring-progress" cx="132" cy="132" r="119" pathLength="100"/><circle class="ring-inner" cx="132" cy="132" r="105"/></svg>
+      <div class="timer-content"><span class="timer-label" id="cycle-label">准备记录第 01 次</span><div class="timer-value" id="timer-value" role="timer" aria-label="当前循环时间" aria-live="off">00:00<span>.00</span></div><span class="timer-unit">MIN : SEC <span>/</span> 1/100</span><span class="target-tag" id="target-tag">目标 CT <strong>45.00 s</strong></span></div>
+    </div>
+    <div id="step-progress" class="step-progress" hidden></div>
+    <div class="timer-actions">
+      <button class="primary-btn" id="primary-btn"><span data-icon="play"></span><span id="primary-label">开始测量</span><kbd>Space</kbd></button>
+      <div class="secondary-actions"><button class="btn" id="pause-btn" disabled><span data-icon="pause"></span><span id="pause-label">暂停</span></button><button class="btn" id="undo-btn" disabled><span data-icon="undo"></span>撤销</button><button class="icon-btn reset-button" id="reset-btn" aria-label="当前计时归零" data-tip="仅将当前未完成的计时归零；保留测量记录" disabled><span data-icon="reset"></span></button></div>
+    </div>
+    <p class="timer-hint" id="timer-hint">点击开始，准备记录你的第一个循环。</p>
+    <div class="measure-summary"><div><span>有效样本</span><strong id="mini-count">0<small>次</small></strong></div><div><span>平均 CT</span><strong id="mini-mean">—<small>s</small></strong></div></div>
+    <div class="recent-heading"><h3>最近记录</h3><span id="recent-source">示例数据</span></div>
+    <div class="recent-list" id="recent-list"></div>
+    <div class="measure-footer"><span data-icon="keyboard"></span><span><kbd>Space</kbd> 开始 / 计次 <span class="footer-separator">·</span> <kbd>P</kbd> 暂停</span><button id="help-btn" class="icon-btn" aria-label="使用说明" data-tip="使用说明与计时口径"><span data-icon="help"></span></button></div>
+    <button class="swipe-hint" id="open-reports">右滑查看数据报表 <span data-icon="arrow"></span></button>
+  </section>
+
+  <section class="report-pane" id="report-pane" aria-label="数据报表">
+    <div class="report-heading"><div><div class="eyebrow">02 / ANALYTICS</div><h2>每一秒，都有依据。<span id="data-source" class="source-tag">示例数据</span></h2></div><p class="report-guidance"><span data-icon="pointer"></span>点击卡片聚焦 · 悬停查看数值</p><button class="mobile-back text-btn" id="back-to-timer"><span data-icon="arrow"></span>计时</button></div>
+    <div class="kpi-grid">
+      <article class="kpi-card kpi-featured"><div class="kpi-label">平均 CT <button class="info-btn" aria-label="平均 CT 说明" data-tip="所有有效循环的算术平均值；已剔除记录不参与统计"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-mean">—<small>s</small></div><div class="kpi-foot" id="kpi-mean-foot">等待测量</div></article>
+      <article class="kpi-card"><div class="kpi-label">有效样本 <button class="info-btn" aria-label="有效样本说明" data-tip="总记录数减去剔除记录数；原始数据始终保留"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-count">0<small>次</small></div><div class="kpi-foot" id="kpi-count-foot">累计 0 次记录</div></article>
+      <article class="kpi-card"><div class="kpi-label">目标达成率 <button class="info-btn" aria-label="目标达成率说明" data-tip="有效样本中 CT ≤ 目标 CT 的比例；不是产品合格率"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-pass">—<small>%</small></div><div class="kpi-foot" id="kpi-pass-foot">目标 ≤ 45.00 s</div></article>
+      <article class="kpi-card"><div class="kpi-label">节拍波动 <button class="info-btn" aria-label="节拍波动说明" data-tip="样本标准差，分母 n−1；至少需要 2 个有效样本"><span data-icon="info"></span></button></div><div class="kpi-number" id="kpi-sd">—<small>s</small></div><div class="kpi-foot" id="kpi-sd-foot">样本标准差</div></article>
+    </div>
+    <div class="charts-grid">
+      <article class="chart-card trend-card" data-chart="trend"><button class="chart-heading" data-focus="trend"><div><h3><span class="chart-dot"></span>CT 波动趋势</h3><p>每个循环的节拍变化</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-trend"></div></article>
+      <article class="chart-card" data-chart="histogram"><button class="chart-heading" data-focus="histogram"><div><h3>节拍分布</h3><p>看见数据的集中区间</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-histogram"></div></article>
+      <article class="chart-card" data-chart="steps"><button class="chart-heading" data-focus="steps"><div><h3>步骤时间构成</h3><p id="step-subtitle">找到耗时最长的环节</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-steps"></div></article>
+      <article class="chart-card" data-chart="box"><button class="chart-heading" data-focus="box"><div><h3>离散与异常</h3><p>中位数 · 四分位 · 离群点</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-box"></div></article>
+      <article class="chart-card" data-chart="comparison"><button class="chart-heading" data-focus="comparison"><div><h3>参考基准对比</h3><p>实测均值 vs. 自定义参考 CT</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-comparison"></div></article>
+      <article class="chart-card" data-chart="capacity"><button class="chart-heading" data-focus="capacity"><div><h3>理论小时产能</h3><p>按单件循环估算，未计停机</p></div><span class="expand-icon" data-icon="expand"></span></button><div class="chart-body" id="chart-capacity"></div></article>
+      <article class="records-card panel"><div class="records-heading"><div><h3>测量记录<span id="record-count">0</span></h3><p>点击记录可编辑备注、剔除或恢复</p></div><div class="records-tools"><button id="records-all" class="text-btn">全部记录 <span data-icon="expand"></span></button><button class="btn compact" id="manual-add"><span data-icon="plus"></span>补录</button></div></div><div class="table-scroll" id="records-scroll"><table class="records-table"><thead><tr><th>序号</th><th>CT / s</th><th>相对目标</th><th>记录时间</th><th>状态 / 备注</th><th><span class="sr-only">操作</span></th></tr></thead><tbody id="records-body"></tbody></table></div></article>
+    </div>
+    <div class="report-bottom"><span id="report-caption">示例数据仅用于体验界面</span><span>CT STUDIO <span class="mono">1.1</span><span class="bottom-separator">/</span>本地离线</span></div>
+  </section>
+</main>
+
+<nav class="mobile-nav" aria-label="手机工作区"><button id="nav-timer" class="active" aria-current="page"><span data-icon="timer"></span><span>计时工具</span><small>01</small></button><button id="nav-reports"><span data-icon="chart"></span><span>数据报表</span><small>02</small></button></nav>
+
+<dialog id="settings-dialog" class="modal settings-modal"><form id="settings-form"><div class="modal-heading"><div><div class="eyebrow">MEASUREMENT SETUP</div><h2>测量设置</h2></div><button type="button" class="icon-btn" data-close="settings-dialog" aria-label="关闭设置"><span data-icon="close"></span></button></div><div class="modal-body"><label class="field">测量批次<select id="session-select"></select></label><div class="form-grid"><label class="field">项目 / 设备<input id="project-input" maxlength="60" required placeholder="WTS"></label><label class="field">工序<input id="operation-input" maxlength="60" required placeholder="OP 10"></label><label class="field">目标 CT <span class="field-unit">秒</span><input id="target-input" type="number" min="0.01" max="86400" step="0.01" required inputmode="decimal"></label><label class="field">参考 CT <span class="field-unit">秒，可留空</span><input id="baseline-input" type="number" min="0.01" max="86400" step="0.01" inputmode="decimal"></label><label class="field">测量人<input id="operator-input" maxlength="60" placeholder="选填"></label><label class="field">模式<select id="mode-input"><option value="continuous">连续 CT 计时</option><option value="single">单次计时</option><option value="steps">分步骤计时</option></select></label></div><label class="field">步骤名称 <span class="field-unit">按顺序，每行一个</span><textarea id="steps-input" rows="4" maxlength="1200"></textarea></label><div class="setting-note"><span data-icon="info"></span><p>参考 CT 用于与实测均值比较。每个循环默认对应 1 件；步骤报表只统计步骤完整、顺序一致的记录。</p></div><div class="setting-row"><span>声音提示<span class="field-unit">每次计次发出短提示音</span></span><label class="switch"><input id="sound-input" type="checkbox"><span></span></label></div><div class="setting-row"><span>日间 / 夜间模式</span><button id="settings-theme" type="button" class="btn compact">切换主题</button></div><section class="pwa-section" aria-label="手机应用安装"><div class="setting-row"><span><strong>手机桌面应用 / PWA</strong><span id="pwa-status" class="field-unit" role="status">检查离线缓存…</span></span><button id="pwa-install" type="button" class="btn compact">添加到桌面</button></div><p id="pwa-instructions" hidden></p></section><p id="settings-error" class="form-error" role="alert"></p></div><div class="modal-footer"><button id="new-session" type="button" class="btn"><span data-icon="plus"></span>新建测量</button><button type="submit" class="btn solid">保存设置</button></div></form></dialog>
+
+<dialog id="focus-dialog" class="modal focus-modal"><div class="modal-heading"><div><div class="eyebrow" id="focus-context">WTS / OP 10</div><h2 id="focus-title">CT 波动趋势</h2></div><div class="modal-header-actions"><button id="chart-export" class="btn compact"><span data-icon="image"></span>导出 PNG</button><button class="icon-btn" data-close="focus-dialog" aria-label="关闭图表聚焦"><span data-icon="close"></span></button></div></div><div class="focus-stats" id="focus-stats"></div><div id="focus-chart" class="focus-chart"></div><div class="focus-description" id="focus-description"></div><div class="focus-footer"><span>悬停或轻触图形查看数值</span><span id="focus-source"></span></div></dialog>
+
+<dialog id="record-dialog" class="modal record-modal"><form id="record-form"><div class="modal-heading"><div><div class="eyebrow">MEASUREMENT RECORD</div><h2 id="record-title">补录测量</h2></div><button type="button" class="icon-btn" data-close="record-dialog" aria-label="关闭记录编辑"><span data-icon="close"></span></button></div><div class="modal-body"><div class="form-grid"><label class="field">CT <span class="field-unit">秒</span><input id="record-ct" type="number" step="0.01" min="0.01" max="86400" required inputmode="decimal"></label><label class="field">统计状态<select id="record-excluded"><option value="false">计入统计</option><option value="true">剔除（保留原始记录）</option></select></label></div><label class="field">备注<textarea id="record-note" rows="3" maxlength="600" placeholder="例如：换料等待、操作中断、测量误触"></textarea></label><div class="record-step-detail" id="record-step-detail"></div><p class="form-error" id="record-error" role="alert"></p></div><div class="modal-footer"><span id="record-at" class="muted"></span><button type="submit" class="btn solid">保存记录</button></div></form></dialog>
+
+<dialog id="all-records-dialog" class="modal all-records-modal"><div class="modal-heading"><div><div class="eyebrow">RAW DATA</div><h2>全部测量记录</h2></div><button class="icon-btn" data-close="all-records-dialog" aria-label="关闭全部记录"><span data-icon="close"></span></button></div><div class="all-records-tools"><label class="search-field"><span data-icon="search"></span><input id="record-search" placeholder="搜索序号或备注" aria-label="搜索测量记录"></label><span id="all-records-summary"></span></div><div class="all-records-table-wrap"><table class="records-table"><thead><tr><th>序号</th><th>CT / s</th><th>相对目标</th><th>时间</th><th>状态 / 备注</th><th></th></tr></thead><tbody id="all-records-body"></tbody></table></div></dialog>
+
+<dialog id="export-dialog" class="modal export-modal"><div class="modal-heading"><div><div class="eyebrow">EXPORT & BACKUP</div><h2>带走你的测量结果</h2></div><button class="icon-btn" data-close="export-dialog" aria-label="关闭导出"><span data-icon="close"></span></button></div><div class="modal-body"><div class="export-source" id="export-source"></div><div class="export-options"><button data-export="xlsx"><span class="export-option-icon" data-icon="sheet"></span><span><strong>Excel 工作簿</strong><small>汇总、原始记录与步骤明细 · .xlsx</small></span><span data-icon="arrow"></span></button><button data-export="csv"><span class="export-option-icon" data-icon="table"></span><span><strong>原始数据 CSV</strong><small>用于 Excel、Power BI 等工具</small></span><span data-icon="arrow"></span></button><button data-export="pdf"><span class="export-option-icon" data-icon="print"></span><span><strong>打印 / 保存 PDF</strong><small>当前总览与全部测量记录</small></span><span data-icon="arrow"></span></button><button data-export="json"><span class="export-option-icon" data-icon="archive"></span><span><strong>完整测量备份</strong><small>保留所有正式批次、设置与记录 · .json</small></span><span data-icon="arrow"></span></button></div><button class="import-button" id="import-btn"><span data-icon="upload"></span>从 JSON 备份恢复批次</button><input type="file" id="import-input" accept=".json,application/json" hidden><p class="export-footnote">数据仅存于当前浏览器。建议完成测量后导出备份；导入时会新增批次。</p></div></dialog>
+
+<dialog id="help-dialog" class="modal help-modal"><div class="modal-heading"><div><div class="eyebrow">QUICK GUIDE</div><h2>从第一次计时开始</h2></div><button class="icon-btn" data-close="help-dialog" aria-label="关闭说明"><span data-icon="close"></span></button></div><div class="modal-body help-body"><div class="help-step"><b>01</b><div><h3>设好测量对象</h3><p>在设置中填写设备、工序与目标 CT。一个测量批次建议只记录同一种工艺条件。</p></div></div><div class="help-step"><b>02</b><div><h3>开始，然后每循环按一次</h3><p>连续模式会记录上一循环并立即开始下一循环；单次模式在记录后停止；分步骤模式按设定顺序逐步记录。</p></div></div><div class="help-step"><b>03</b><div><h3>查看数据，保留现场备注</h3><p>手机右滑看报表、左滑回到计时。电脑点击任一图表卡片放大；悬停数据点查看数值。剔除数据会保留原始记录。</p></div></div><div class="help-step"><b>04</b><div><h3>导出，再开始下一批</h3><p>Excel 保留全部明细，JSON 可恢复所有测量批次。在设置中“新建测量”会保留已有批次。</p></div></div><div class="help-note"><h3>计时与分析口径</h3><p>计时基于高精度时钟，显示到 0.01 秒；显示精度不代表人工测量精度。暂停期间不累计。切换应用内的报表不影响计时；离开浏览器或锁屏会自动暂停，返回后需继续。异常关闭后恢复为暂停状态。</p><p>参考对比使用手动填写的参考值；理论产能按 1 件 / 循环计算，未计停机、良率或 OEE。箱线图的离群点只是统计提示，不会自动删除。</p><p>演示数据与正式测量隔离。页面无需联网；不同设备、浏览器和文件副本之间不会自动同步。</p></div></div></dialog>
+
+<dialog id="confirm-dialog" class="modal confirm-modal"><div class="modal-heading"><h2 id="confirm-title">当前计时归零？</h2></div><div class="modal-body"><p id="confirm-copy">当前未完成的循环将被清除，已完成的记录会保留。</p></div><div class="modal-footer"><button class="btn" id="confirm-cancel">取消</button><button class="btn solid" id="confirm-ok">确认归零</button></div></dialog>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div><div class="toast" id="toast" role="status" aria-live="polite" hidden><span data-icon="check"></span><span id="toast-text"></span><button id="toast-action" hidden></button></div>
+<section class="print-summary" id="print-summary"></section>
+<script>/* CT Measurement Studio · Offline statistical charts · v1.0 */
+(function (global) {
+  'use strict';
+  const C = {
+    blue: 'var(--chart-blue,#007bc0)', teal: 'var(--chart-teal,#18837e)',
+    purple: 'var(--chart-purple,#9166be)', amber: 'var(--chart-amber,#bd862f)',
+    muted: 'var(--muted,#71808e)', line: 'var(--line,#e4e9ed)',
+    ink: 'var(--ink,#20303f)', surface: 'var(--surface,#ffffff)',
+    red: 'var(--red,#c74b52)'
+  };
+  const palette = [C.blue, C.teal, C.purple, C.amber, '#66849d', '#bd6991', '#5f9a79', '#99896b'];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  const positive = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  const num = (v, digits = 2) => Number.isFinite(v) ? v.toLocaleString('en-US', {minimumFractionDigits:digits, maximumFractionDigits:digits}) : '—';
+  const short = v => Math.abs(v) >= 1000 ? num(v,0) : Math.abs(v) >= 10 ? num(v,1) : num(v,2);
+  const recordsArray = records => Array.isArray(records) ? records : [];
+  const validRecords = records => recordsArray(records).filter(r => r && !r.excluded && positive(r.ct));
+  function quantile(sorted, p) {
+    if (!sorted.length) return null;
+    const i = (sorted.length - 1) * p, lower = Math.floor(i), upper = Math.ceil(i);
+    return sorted[lower] + (sorted[upper] - sorted[lower]) * (i - lower);
+  }
+  function stats(records, config = {}) {
+    const all = recordsArray(records), rows = validRecords(all), values = rows.map(r => r.ct), sorted = values.slice().sort((a,b) => a-b);
+    const n = rows.length, mean = n ? values.reduce((sum,v) => sum+v,0)/n : null;
+    const sd = n > 1 ? Math.sqrt(values.reduce((sum,v) => sum+(v-mean)*(v-mean),0)/(n-1)) : null;
+    const q1 = quantile(sorted,.25), q3 = quantile(sorted,.75), iqr = n ? q3-q1 : null;
+    const passCount = positive(config.target) ? values.filter(v => v <= config.target).length : null;
+    return {
+      n, total: all.length, excluded: all.filter(r => r && r.excluded).length,
+      invalid: all.filter(r => !r || !positive(r.ct)).length,
+      mean, min:n?sorted[0]:null, max:n?sorted[n-1]:null,
+      median:quantile(sorted,.5), sd, q1, q3, iqr,
+      cv:n>1&&mean>0 ? 100*sd/mean : null,
+      passCount, passRate:n&&passCount!==null ? 100*passCount/n : null,
+      capacity:n&&mean>0 ? 3600/mean : null,
+      targetCapacity:positive(config.target) ? 3600/config.target : null,
+      improvement:n&&positive(config.baseline) ? 100*(config.baseline-mean)/config.baseline : null,
+      sum:n?values.reduce((sum,v)=>sum+v,0):0
+    };
+  }
+  const descriptions = {
+    trend:'按测量顺序展示每次 CT。实线为有效记录，× 为已剔除记录；平均线仅使用有效记录。目标 CT 由测量设置给定。',
+    histogram:'展示有效 CT 在各时间区间内的频数。区间左闭右开，最后一区间包含右端点；柱高表示测量次数。',
+    steps:'仅使用未剔除、步骤名称和顺序与当前设置完全一致且步骤时间之和与 CT 一致的完整循环；各柱表示该步骤的平均耗时。未逐步测量时不推算步骤时间。',
+    box:'四分位数采用排序样本的线性插值（位置为 (n−1)×p）。箱体为 Q1 至 Q3，中线为中位数；须延伸至 1.5×IQR 范围内最远的样本，范围外样本单独标出。单个样本不能用于判断波动。',
+    comparison:'参考基准由用户手动填写，并非自动生成的改善前实测数据。CT 变化率 =（参考基准 − 当前平均 CT）÷参考基准；正值表示 CT 缩短。',
+    capacity:'理论产能 = 3600÷平均 CT，目标理论产能 = 3600÷目标 CT。按每循环 1 件计算；不含停机、换型、良率和人员配置损失，因此不等同于实际产能。'
+  };
+  function svg(label, body, W, H) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="ct-chart" viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(label)}" style="display:block;font-family:inherit;overflow:visible"><title>${esc(label)}</title>${body}</svg>`;
+  }
+  function text(x,y,value,{fill=C.muted,size=12,weight=400,anchor='start',extra=''}={}) {
+    return `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" ${extra}>${esc(value)}</text>`;
+  }
+  function line(x1,y1,x2,y2,color=C.line,width=1,dash='') {
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+  }
+  function hit(tip,content,extra='') {
+    return `<g class="chart-hit" tabindex="0" role="img" aria-label="${esc(tip.replace(/\n/g,'，'))}" data-tip="${esc(tip).replace(/\n/g,'&#10;')}" ${extra}><title>${esc(tip)}</title>${content}</g>`;
+  }
+  function empty(title, hint, W=600, H=230) {
+    const compact=H<180,cx=W/2,cy=compact?H*.26:H/2-28,k=compact?.7:1;
+    const titleY=compact?H*.59:cy+46,hintY=compact?H*.81:cy+70;
+    const titleSize=Math.min(compact?13:15,(W-24)/Math.max(1,title.length)),hintSize=Math.min(compact?10.5:12,(W-24)/Math.max(1,hint.length));
+    return svg(title,`<g stroke="${C.line}" stroke-width="3" stroke-linecap="round" transform="translate(${cx},${cy}) scale(${k})"><line x1="-24" y1="12" x2="-24" y2="1"/><line x1="-8" y1="12" x2="-8" y2="-12"/><line x1="8" y1="12" x2="8" y2="-4"/><line x1="24" y1="12" x2="24" y2="-22"/></g>${text(cx,titleY,title,{fill:C.ink,size:titleSize,weight:600,anchor:'middle'})}${text(cx,hintY,hint,{size:hintSize,anchor:'middle'})}`,W,H);
+  }
+  function niceStep(v) {
+    if (!(v>0)) return 1;
+    const exp = Math.pow(10,Math.floor(Math.log10(v))), fraction=v/exp;
+    return (fraction<=1?1:fraction<=2?2:fraction<=2.5?2.5:fraction<=5?5:10)*exp;
+  }
+  function domain(values, zero=false, count=4) {
+    const vals=values.filter(Number.isFinite);
+    let lo=vals.length?Math.min(...vals):0, hi=vals.length?Math.max(...vals):1;
+    if(zero) lo=0;
+    let range=hi-lo;
+    if(range<1e-9) { const pad=Math.max(Math.abs(hi)*.08,.1); lo=zero?0:Math.max(0,lo-pad); hi+=pad; range=hi-lo; }
+    if(!zero) {const pad=range*.12;lo=Math.max(0,lo-pad);hi+=pad;}
+    else hi=hi>0?hi*1.12:1;
+    const step=niceStep((hi-lo)/count);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+    if(hi<=lo)hi=lo+step;
+    const ticks=[];for(let v=lo;v<=hi+step*.001&&ticks.length<12;v+=step)ticks.push(Number(v.toPrecision(12)));
+    return {lo,hi,ticks};
+  }
+  function trend(records,config,o) {
+    const rows=recordsArray(records).filter(r=>r&&positive(r.ct)), s=stats(records,config), W=o.width||600,H=o.height||230;
+    if(!rows.length)return empty('开始记录第一组 CT','每次计次，趋势图都会自动更新',W,H);
+    const compact=H<180,pad={l:W<350?39:48,r:18,t:28,b:compact?25:35}, pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+    const d=domain([...rows.map(r=>r.ct),s.mean,positive(config.target)?config.target:null],false,compact?3:4);
+    const x=i=>pad.l+(rows.length===1?pw/2:i*pw/(rows.length-1)), y=v=>pad.t+(d.hi-v)*ph/(d.hi-d.lo);
+    let b=text(pad.l,14,'CT / s',{size:11});
+    const legend=[{label:'CT',color:C.blue,dash:''},...(s.n?[{label:'平均',color:C.purple,dash:'2 3'}]:[]),...(positive(config.target)?[{label:'目标',color:C.teal,dash:'4 3'}]:[])];
+    const legendW=W<350?49:61,legendStart=W-pad.r-legend.length*legendW;
+    legend.forEach((v,i)=>{const lx=legendStart+i*legendW;b+=line(lx,10,lx+15,10,v.color,1.8,v.dash)+text(lx+20,14,v.label,{size:10});});
+    d.ticks.forEach(v=>{b+=line(pad.l,y(v),W-pad.r,y(v))+text(pad.l-10,y(v)+4,short(v),{size:11,anchor:'end'});});
+    const indices=[...new Set(Array.from({length:Math.min(6,rows.length)},(_,i)=>Math.round(i*(rows.length-1)/Math.max(1,Math.min(6,rows.length)-1))))];
+    indices.forEach(i=>b+=text(x(i),H-12,`#${rows[i].seq??i+1}`,{size:11,anchor:'middle'}));
+    if(positive(config.target))b+=hit(`目标 CT\n${num(config.target)} s`,line(pad.l,y(config.target),W-pad.r,y(config.target),C.teal,1.3,'5 5'));
+    if(s.n)b+=hit(`有效样本平均 CT\n${num(s.mean)} s · ${s.n} 次`,line(pad.l,y(s.mean),W-pad.r,y(s.mean),C.purple,1.3,'2 4'));
+    const pts=rows.map((r,i)=>({r,i})).filter(v=>!v.r.excluded);
+    if(pts.length>1){
+      const path=pts.map(({r,i},idx)=>`${idx?'L':'M'}${x(i)},${y(r.ct)}`).join(' ');
+      b+=`<path d="${path} L${x(pts[pts.length-1].i)},${pad.t+ph} L${x(pts[0].i)},${pad.t+ph} Z" fill="${C.blue}" opacity=".055"/>`;
+      b+=`<path d="${path}" fill="none" stroke="${C.blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    rows.forEach((r,i)=>{
+      const px=x(i),py=y(r.ct), delta=positive(config.target)?r.ct-config.target:null;
+      let tip=`第 ${r.seq??i+1} 次\nCT ${num(r.ct)} s`;
+      if(delta!==null)tip+=`\n${delta<=0?'目标内':'超出目标'} ${num(Math.abs(delta))} s`;
+      if(r.excluded)tip+='\n已剔除 · 不参与统计';
+      if(r.note)tip+=`\n${r.note}`;
+      let mark=`<circle cx="${px}" cy="${py}" r="10" fill="transparent"/>`;
+      if(r.excluded)mark+=line(px-4,py-4,px+4,py+4,C.muted,2)+line(px-4,py+4,px+4,py-4,C.muted,2);
+      else mark+=`<circle cx="${px}" cy="${py}" r="${rows.length>100?2:3.6}" fill="${positive(config.target)&&r.ct>config.target?C.amber:C.blue}" stroke="${C.surface}" stroke-width="1.5"/>`;
+      b+=hit(tip,mark);
+    });
+    return svg('CT 波动趋势',b,W,H);
+  }
+  function histogram(records,config,o) {
+    const rows=validRecords(records),s=stats(records,config),W=o.width||600,H=o.height||230;
+    if(!s.n)return empty('等待有效测量数据','记录 CT 后查看时间分布',W,H);
+    const count=s.min===s.max?1:Math.max(3,Math.min(10,Math.ceil(Math.sqrt(s.n))));
+    let start=s.min,end=s.max;
+    if(start===end){const padding=Math.max(.05,start*.015);start=Math.max(0,start-padding);end+=padding;}
+    const binWidth=(end-start)/count,bins=Array.from({length:count},(_,i)=>({lo:start+i*binWidth,hi:start+(i+1)*binWidth,n:0}));
+    rows.forEach(r=>bins[Math.min(count-1,Math.floor((r.ct-start)/binWidth))].n++);
+    const compact=H<180,pad={l:W<320?33:43,r:14,t:compact?30:29,b:compact?25:36},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b,maxN=Math.max(...bins.map(v=>v.n));
+    const step=Math.max(1,Math.ceil(maxN/(compact?3:4))),ymax=Math.ceil(maxN/step)*step,y=n=>pad.t+ph-n/ymax*ph;
+    let b=text(pad.l,14,'频数 / 次',{size:11});
+    for(let n=0;n<=ymax;n+=step)b+=line(pad.l,y(n),W-pad.r,y(n))+text(pad.l-10,y(n)+4,String(n),{anchor:'end',size:11});
+    bins.forEach((bin,i)=>{
+      const gap=count>6?5:8,bw=pw/count-gap,bx=pad.l+i*pw/count+gap/2,by=y(bin.n),bh=pad.t+ph-by;
+      b+=hit(`CT 分布\n[${num(bin.lo)}, ${num(bin.hi)}${i===count-1?']':')'} s\n${bin.n} 次 · ${num(100*bin.n/s.n,1)}%`,
+        `<rect x="${bx}" y="${by}" width="${bw}" height="${Math.max(bh,1)}" rx="4" fill="${C.blue}" opacity="${.48+.42*bin.n/Math.max(1,maxN)}"/>`+
+        (bin.n?text(bx+bw/2,by-6,String(bin.n),{fill:C.ink,size:11,weight:600,anchor:'middle'}):''));
+    });
+    const labelCount=Math.min(4,count);
+    for(let i=0;i<=labelCount;i++){const ratio=i/labelCount;b+=text(pad.l+pw*ratio,H-13,num(start+(end-start)*ratio,1),{size:11,anchor:i===0?'start':i===labelCount?'end':'middle'});}
+    b+=text(W-14,14,'s',{anchor:'end',size:11});
+    return svg('CT 分布直方图',b,W,H);
+  }
+  function steps(records,config,o) {
+    const W=o.width||600,H=o.height||230,names=Array.isArray(config.steps)?config.steps:[];
+    const rows=validRecords(records).filter(r=>Array.isArray(r.steps)&&r.steps.length===names.length&&names.length>0&&r.steps.every((v,i)=>v&&v.name===names[i]&&positive(v.seconds))&&Math.abs(r.steps.reduce((sum,v)=>sum+v.seconds,0)-r.ct)<=Math.max(.02,r.ct*.0001));
+    if(!rows.length)return empty('尚无分步骤记录','切换「分步骤」并完成一个完整循环',W,H);
+    const values=names.map((name,i)=>({name,seconds:rows.reduce((sum,r)=>sum+r.steps[i].seconds,0)/rows.length}));
+    const sum=values.reduce((s,v)=>s+v.seconds,0),max=Math.max(...values.map(v=>v.seconds));
+    const compact=H<180,pad={l:Math.min(108,W*.25),r:compact?64:88,t:compact?19:23,b:compact?18:24},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b,rowH=ph/values.length,bh=Math.min(24,rowH*.58),fs=Math.min(compact?10.5:12,Math.max(8,rowH*.75));
+    let b=text(W-8,11,`${rows.length} 个完整循环`,{size:compact?10:11,anchor:'end'});
+    values.forEach((v,i)=>{
+      const yy=pad.t+(i+.5)*rowH,bw=Math.max(1,v.seconds/max*pw),maxChars=Math.max(3,Math.floor((pad.l-10)/fs)),label=v.name.length>maxChars?v.name.slice(0,maxChars-1)+'…':v.name;
+      b+=hit(`${v.name}\n平均 ${num(v.seconds)} s\n占完整循环 ${num(v.seconds/sum*100,1)}%\n样本 ${rows.length} 次`,
+        text(pad.l-8,yy+fs*.35,label,{fill:C.ink,size:fs,anchor:'end'})+
+        `<rect x="${pad.l}" y="${yy-bh/2}" width="${pw}" height="${bh}" rx="${Math.min(6,bh/2)}" fill="${C.line}" opacity=".55"/>`+
+        `<rect x="${pad.l}" y="${yy-bh/2}" width="${bw}" height="${bh}" rx="${Math.min(6,bh/2)}" fill="${palette[i%palette.length]}"/>`+
+        text(W-4,yy+fs*.35,`${num(v.seconds)} s`,{fill:C.ink,size:fs,weight:600,anchor:'end'}));
+    });
+    b+=text(pad.l,H-3,`完整循环均值 ${num(sum)} s`,{size:compact?10:11});
+    return svg('工序步骤时间构成',b,W,H);
+  }
+  function box(records,config,o) {
+    const rows=validRecords(records),s=stats(records,config),W=o.width||600,H=o.height||230;
+    if(!s.n)return empty('等待有效测量数据','箱线图展示集中程度与离群样本',W,H);
+    const values=rows.map(r=>r.ct).sort((a,b)=>a-b),fenceLo=s.q1-1.5*s.iqr,fenceHi=s.q3+1.5*s.iqr,inliers=values.filter(v=>v>=fenceLo&&v<=fenceHi),low=inliers[0],high=inliers[inliers.length-1];
+    const compact=H<180,pad={l:W<320?25:35,r:W<320?22:30,t:34,b:compact?36:43},d=domain(values,false,W<320?3:4),pw=W-pad.l-pad.r,x=v=>pad.l+(v-d.lo)/(d.hi-d.lo)*pw,cy=H*.43,bh=Math.min(48,H*.24);
+    let b=text(pad.l,15,`${s.n} 个有效样本`,{size:11})+text(W-pad.r,15,'CT / s',{size:11,anchor:'end'});
+    d.ticks.forEach(v=>b+=line(x(v),cy-bh,x(v),H-pad.b,C.line,1,'3 5')+text(x(v),H-pad.b+20,short(v),{size:11,anchor:'middle'}));
+    b+=line(x(low),cy,x(high),cy,C.blue,2)+line(x(low),cy-13,x(low),cy+13,C.blue,2)+line(x(high),cy-13,x(high),cy+13,C.blue,2);
+    b+=hit(`四分位区间\nQ1 ${num(s.q1)} s\n中位数 ${num(s.median)} s\nQ3 ${num(s.q3)} s\nIQR ${num(s.iqr)} s`,
+      `<rect x="${x(s.q1)}" y="${cy-bh/2}" width="${Math.max(2,x(s.q3)-x(s.q1))}" height="${bh}" rx="6" fill="${C.blue}" fill-opacity=".15" stroke="${C.blue}" stroke-width="1.8"/>`+
+      line(x(s.median),cy-bh/2,x(s.median),cy+bh/2,C.blue,3));
+    b+=hit(`最短有效 CT\n${num(s.min)} s\n下须 ${num(low)} s`,`<circle cx="${x(low)}" cy="${cy}" r="10" fill="transparent"/>`);
+    b+=hit(`最长有效 CT\n${num(s.max)} s\n上须 ${num(high)} s`,`<circle cx="${x(high)}" cy="${cy}" r="10" fill="transparent"/>`);
+    rows.filter(r=>r.ct<fenceLo||r.ct>fenceHi).forEach(r=>b+=hit(`统计离群样本 · 第 ${r.seq} 次\n${num(r.ct)} s\n仍参与统计，未自动剔除`, `<circle cx="${x(r.ct)}" cy="${cy}" r="5" fill="${C.surface}" stroke="${C.amber}" stroke-width="2"/>`));
+    b+=hit(`平均 CT\n${num(s.mean)} s`,`<path d="M${x(s.mean)},${cy-6} l6,6 l-6,6 l-6,-6 Z" fill="${C.teal}"/>`);
+    b+=text(pad.l,H-5,s.n===1?'仅 1 个样本 · 暂不判断波动':`中位 ${num(s.median)} s · 标准差 ${num(s.sd)} s`,{size:compact?10:11});
+    return svg('CT 箱线分布',b,W,H);
+  }
+  function comparison(records,config,o) {
+    const s=stats(records,config),W=o.width||600,H=o.height||230;
+    if(!s.n)return empty('等待当前测量数据','可在设置中填写参考基准 CT',W,H);
+    if(!positive(config.baseline))return empty('填写参考基准 CT','设置参考值后，与当前实测均值比较',W,H);
+    const compact=H<180,max=Math.max(config.baseline,s.mean),pad={l:W<400?66:106,r:W<400?65:91,t:H*.13,b:compact?43:62},pw=W-pad.l-pad.r,bh=Math.max(12,Math.min(28,H*.13)),gap=H*.28,fs=compact?10.5:12;
+    const data=[{name:'参考基准',value:config.baseline,color:C.muted,yy:pad.t,tip:'用户填写的参考基准'},{name:'当前均值',value:s.mean,color:C.blue,yy:pad.t+gap,tip:`当前有效测量均值 · ${s.n} 次`}];
+    let b='';
+    data.forEach(v=>b+=hit(`${v.tip}\n${num(v.value)} s`,text(pad.l-10,v.yy+bh/2+fs*.35,v.name,{fill:C.ink,size:fs,anchor:'end'})+`<rect x="${pad.l}" y="${v.yy}" width="${pw}" height="${bh}" rx="5" fill="${C.line}" opacity=".55"/><rect x="${pad.l}" y="${v.yy}" width="${Math.max(1,v.value/max*pw)}" height="${bh}" rx="5" fill="${v.color}" opacity="${v.name==='参考基准'?.55:1}"/>`+text(W-5,v.yy+bh/2+fs*.35,`${num(v.value)} s`,{fill:C.ink,size:fs,weight:600,anchor:'end'})));
+    const percent=s.improvement,color=percent>=0?C.teal:C.amber,label=percent>0?'CT 缩短':percent<0?'CT 增加':'与参考值一致';
+    const footX=W<400?10:pad.l,percentageY=H-(compact?27:38),labelWidth=label.length*(compact?10:11);
+    b+=text(footX,percentageY,label,{size:compact?10:11})+text(footX+labelWidth+12,percentageY+1,`${num(Math.abs(percent),1)}%`,{fill:color,size:compact?18:22,weight:650});
+    b+=text(footX,H-(compact?6:11),'参考值为手动输入，非历史实测',{size:compact?10:11});
+    return svg('参考基准与当前平均 CT 对比',b,W,H);
+  }
+  function capacity(records,config,o) {
+    const s=stats(records,config),W=o.width||600,H=o.height||230;
+    if(!s.n)return empty('等待有效测量数据','按每循环 1 件计算理论小时产能',W,H);
+    const data=[{name:'当前理论',value:s.capacity,color:C.blue,tip:`当前平均 CT ${num(s.mean)} s`},...(s.targetCapacity?[{name:'目标理论',value:s.targetCapacity,color:C.teal,tip:`目标 CT ${num(config.target)} s`}]:[])];
+    const compact=H<180,pad={l:W<320?37:51,r:14,t:compact?29:29,b:compact?40:53},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b,max=Math.max(...data.map(v=>v.value))*1.3,bw=Math.min(82,pw*.22),y=v=>pad.t+ph-v/max*ph;
+    let b=text(pad.l,14,'件 / 小时',{size:11});
+    [0,.5,1].forEach(r=>{const v=max*r;b+=line(pad.l,y(v),W-pad.r,y(v))+text(pad.l-10,y(v)+4,num(v,0),{anchor:'end',size:11});});
+    data.forEach((v,i)=>{
+      const cx=pad.l+pw*(i+1)/(data.length+1),by=y(v.value);
+      b+=hit(`${v.name}产能\n${num(v.value,1)} 件 / 小时\n${v.tip}\n3600 ÷ CT · 每循环 1 件`,
+        `<rect x="${cx-bw/2}" y="${by}" width="${bw}" height="${pad.t+ph-by}" rx="7" fill="${v.color}" opacity=".86"/>`+
+        text(cx,by-6,num(v.value,1),{fill:C.ink,size:compact?12:16,weight:650,anchor:'middle'})+text(cx,H-pad.b+(compact?16:22),v.name,{fill:C.ink,size:compact?10.5:12,anchor:'middle'}));
+    });
+    b+=text(W<320?10:pad.l,H-5,'不含停机、换型与质量损失',{size:compact?10:11});
+    return svg('理论小时产能',b,W,H);
+  }
+  const renderers={trend,histogram,steps,box,comparison,capacity};
+  function render(type,records,config={},options={}) {
+    if(!renderers[type])return empty('暂无此报表','请选择其他报表',options.width||600,options.height||230);
+    return renderers[type](recordsArray(records),config||{},options||{});
+  }
+  global.CTCharts=Object.freeze({stats,render,descriptions:Object.freeze(descriptions)});
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>/* CT Measurement Studio — dependency-free Excel/CSV exports. */
+(function (root) {
+  'use strict';
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const encoder = new TextEncoder();
+  const modes = { continuous: '连续 CT', single: '单次计时', steps: '分步骤计时' };
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let n = i;
+    for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+    crcTable[i] = n >>> 0;
+  }
+  const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const xml = value => String(value == null ? '' : value)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  const text = (value, style = 0) => ({ value: value == null ? '' : String(value), style });
+  const number = (value, style = 2) => finite(value) ? { value, style } : text('');
+  const source = config => config.isDemo ? '演示数据（非现场实测）' : '现场测量';
+  const status = record => record.excluded ? '已剔除' : finite(record.ct) && record.ct > 0 ? '有效' : '无效数据';
+  const seq = (record, i) => finite(record.seq) ? record.seq : i + 1;
+  function column(index) {
+    let label = '';
+    for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) label = String.fromCharCode(65 + (n - 1) % 26) + label;
+    return label;
+  }
+  function cell(item, row, col) {
+    const v = item && Object.prototype.hasOwnProperty.call(item, 'value') ? item : text(item);
+    const attrs = ' r="' + column(col) + row + '" s="' + (v.style || 0) + '"';
+    if (finite(v.value)) return '<c' + attrs + '><v>' + v.value + '</v></c>';
+    // Inline strings never become Excel formulas, even when the text starts with '='.
+    return '<c' + attrs + ' t="inlineStr"><is><t xml:space="preserve">' + xml(v.value) + '</t></is></c>';
+  }
+  function sheet(rows, widths, options = {}) {
+    const maxColumn = Math.max(1, ...rows.map(row => row.length));
+    const range = 'A1:' + column(maxColumn - 1) + Math.max(1, rows.length);
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="' + NS + '"><dimension ref="' + range + '"/>' +
+      '<sheetViews><sheetView workbookViewId="0">' + (options.freeze ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : '') + '</sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="20"/><cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+      '<sheetData>' + rows.map((row, i) => '<row r="' + (i + 1) + '"' + (i === 0 ? ' ht="28" customHeight="1"' : '') + '>' + row.map((v, j) => cell(v, i + 1, j)).join('') + '</row>').join('') + '</sheetData>' +
+      (options.filter ? '<autoFilter ref="' + range + '"/>' : '') +
+      '<pageMargins left="0.35" right="0.35" top="0.5" bottom="0.5" header="0.2" footer="0.2"/></worksheet>';
+  }
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  function zip(entries) {
+    const files = [], central = [];
+    let offset = 0;
+    for (const [name, content] of entries) {
+      const filename = encoder.encode(name), bytes = encoder.encode(content), checksum = crc32(bytes);
+      const head = new Uint8Array(30 + filename.length), local = new DataView(head.buffer);
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true); local.setUint16(6, 0x800, true);
+      local.setUint16(12, 33, true); // 1980-01-01; deterministic archive timestamp.
+      local.setUint32(14, checksum, true); local.setUint32(18, bytes.length, true); local.setUint32(22, bytes.length, true);
+      local.setUint16(26, filename.length, true); head.set(filename, 30);
+      files.push(head, bytes);
+      const record = new Uint8Array(46 + filename.length), view = new DataView(record.buffer);
+      view.setUint32(0, 0x02014b50, true); view.setUint16(4, 20, true); view.setUint16(6, 20, true);
+      view.setUint16(8, 0x800, true); view.setUint16(14, 33, true);
+      view.setUint32(16, checksum, true); view.setUint32(20, bytes.length, true); view.setUint32(24, bytes.length, true);
+      view.setUint16(28, filename.length, true); view.setUint32(42, offset, true); record.set(filename, 46);
+      central.push(record); offset += head.length + bytes.length;
+    }
+    const centralSize = central.reduce((sum, bytes) => sum + bytes.length, 0), end = new Uint8Array(22), view = new DataView(end.buffer);
+    view.setUint32(0, 0x06054b50, true); view.setUint16(8, entries.length, true); view.setUint16(10, entries.length, true);
+    view.setUint32(12, centralSize, true); view.setUint32(16, offset, true);
+    return new Blob([...files, ...central, end], { type: MIME });
+  }
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="' + NS + '">' +
+    '<numFmts count="2"><numFmt numFmtId="164" formatCode="0.00"/><numFmt numFmtId="165" formatCode="0.00&quot;%&quot;"/></numFmts>' +
+    '<fonts count="2"><font><sz val="11"/><color rgb="FF1A1C1D"/><name val="Microsoft YaHei"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Microsoft YaHei"/></font></fonts>' +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF007BC0"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="5">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  function xlsx(records = [], config = {}, stats = {}) {
+    const header = values => values.map(value => text(value, 1));
+    const included = records.filter(r => !r.excluded && finite(r.ct) && r.ct > 0);
+    const excludedCount = records.filter(r => r.excluded).length;
+    const summary = [
+      header(['CT Measurement Studio', '测量报告']),
+      [text('项目 / 设备'), text(config.project)], [text('工序'), text(config.operation)],
+      [text('测量人员'), text(config.operator)], [text('测量模式'), text(modes[config.mode] || config.mode)],
+      [text('数据来源'), text(source(config))],
+      [text('总记录数'), number(records.length, 3)], [text('有效样本数'), number(included.length, 3)],
+      [text('剔除记录数'), number(excludedCount, 3)],
+      [text('目标 CT / s'), number(config.target)],
+      [text('参考 CT / s（手动设定）'), number(config.baseline)],
+      [text('平均 CT / s'), number(stats.mean)], [text('最短 CT / s'), number(stats.min)],
+      [text('最长 CT / s'), number(stats.max)], [text('中位数 / s'), number(stats.median)],
+      [text('样本标准差 / s（n − 1）'), number(stats.sd)],
+      [text('变异系数 / %'), number(stats.cv, 4)],
+      [text('目标达成率 / %'), number(stats.passRate, 4)],
+      [text('理论小时产能 / pcs·h⁻¹'), number(stats.capacity)],
+      [text('相对参考 CT 降幅 / %'), number(stats.improvement, 4)],
+      [text('统计范围'), text('有效且未剔除的完整循环；原始记录及剔除状态见测量记录。')],
+      [text('参考值说明'), text('参考 CT 为用户设定的对照值，不代表另一组历史实测数据。')],
+      [text('产能口径'), text('理论小时产能 = 3600 ÷ 平均 CT，按每循环 1 件；不含停机、换型、报废或 OEE。')],
+      [text('达成率口径'), text('CT ≤ 目标 CT 的有效样本数 ÷ 有效样本数。')],
+      [text('数据保存提示'), text('本文件为导出快照；继续编辑网页后，请重新导出。')]
+    ];
+    const raw = [header(['序号', '记录时间（ISO 8601）', '项目 / 设备', '工序', '测量模式', 'CT / s', '统计状态', '备注', '测量人员', '数据来源'])];
+    const steps = [header(['循环序号', '步骤序号', '步骤名称', '步骤时间 / s', '循环 CT / s', '统计状态', '记录时间（ISO 8601）'])];
+    records.forEach((r, i) => {
+      raw.push([number(seq(r, i), 3), text(r.at), text(config.project), text(config.operation), text(modes[config.mode] || config.mode), number(r.ct), text(status(r)), text(r.note), text(config.operator), text(source(config))]);
+      (Array.isArray(r.steps) ? r.steps : []).forEach((step, j) => steps.push([number(seq(r, i), 3), number(j + 1, 3), text(step.name), number(step.seconds), number(r.ct), text(status(r)), text(r.at)]));
+    });
+    const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + [1, 2, 3].map(i => '<Override PartName="/xl/worksheets/sheet' + i + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>';
+    const relationships = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="' + NS + '" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>' + ['汇总', '测量记录', '步骤明细'].map((name, i) => '<sheet name="' + name + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>';
+    const workbookRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + [1, 2, 3].map(i => '<Relationship Id="rId' + i + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + i + '.xml"/>').join('') + '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    return zip([
+      ['[Content_Types].xml', contentTypes], ['_rels/.rels', relationships],
+      ['xl/workbook.xml', workbook], ['xl/_rels/workbook.xml.rels', workbookRels], ['xl/styles.xml', styles],
+      ['xl/worksheets/sheet1.xml', sheet(summary, [34, 96])],
+      ['xl/worksheets/sheet2.xml', sheet(raw, [10, 29, 22, 18, 17, 14, 15, 48, 18, 29], { freeze: true, filter: true })],
+      ['xl/worksheets/sheet3.xml', sheet(steps, [12, 12, 26, 18, 18, 15, 29], { freeze: true, filter: true })]
+    ]);
+  }
+  function csvField(value) {
+    if (finite(value)) return String(value);
+    let s = String(value == null ? '' : value).replace(/\u0000/g, '');
+    // Spreadsheet programs can interpret leading whitespace + =,+,-,@ as formulas.
+    if (/^[\s\uFEFF]*[=+\-@]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function csv(records = [], config = {}) {
+    const rows = [['序号', '记录时间（ISO 8601）', '项目 / 设备', '工序', '测量模式', 'CT / s', '统计状态', '备注', '测量人员', '数据来源', '步骤明细（秒）']];
+    records.forEach((r, i) => rows.push([seq(r, i), r.at, config.project, config.operation, modes[config.mode] || config.mode, finite(r.ct) ? r.ct : '', status(r), r.note, config.operator, source(config), (Array.isArray(r.steps) ? r.steps : []).map(s => s.name + ': ' + (finite(s.seconds) ? s.seconds : '')).join(' | ')]));
+    return new Blob(['\uFEFF' + rows.map(row => row.map(csvField).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  }
+  root.CTExport = Object.freeze({ xlsx, csv });
+})(typeof window === 'object' ? window : globalThis);
+</script><script>/* CT Studio 1.0 · offline manual cycle measurement */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const KEY = 'ct-studio-v1', CLOCK_KEY = KEY + '-clock', VERSION = '1.1.0';
+  const id = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const finite = v => typeof v === 'number' && Number.isFinite(v);
+  const fmt = (v, n = 2) => finite(v) ? v.toFixed(n) : '—';
+  const num = (v, unit = '', digits = 2) => `${fmt(v, digits)}<small>${unit}</small>`;
+  const localTime = iso => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleTimeString('zh-CN', {hour12:false}); };
+  const shortDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('zh-CN', {month:'2-digit',day:'2-digit'}); };
+  const svgPaths = {
+    timer:'<circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6M12 2v4M19 6l1.5-1.5"/>',
+    play:'<path d="m8 5 11 7-11 7Z" fill="currentColor" stroke-width="0"/>',
+    flag:'<path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
+    pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+    undo:'<path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-3"/>',
+    reset:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
+    settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--surface)"/><circle cx="15" cy="17" r="3" fill="var(--surface)"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+    upload:'<path d="M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5"/>',
+    moon:'<path d="M20 15A8.5 8.5 0 0 1 9 4a8.6 8.6 0 1 0 11 11Z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+    chevron:'<path d="m9 5 7 7-7 7"/>',
+    arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    expand:'<path d="M14 4h6v6M20 4l-6 6M10 20H4v-6m0 6 6-6"/>',
+    chart:'<path d="M4 4v16h17M8 15l4-6 4 3 4-7"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.01"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 8a2.7 2.7 0 0 1 5 1c0 2-2.5 2-2.5 4m0 4v.01"/>',
+    keyboard:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/>',
+    pointer:'<path d="m5 3 14 9-7 1-3 7Z"/>',
+    sparkles:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM20 2v4m-2-2h4"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    edit:'<path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15Z"/>',
+    sheet:'<path d="M14 2H5v20h14V7Zm0 0v6h5M8 12h8m-8 4h8M12 12v7"/>',
+    table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12M15 9v12"/>',
+    print:'<path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6Zm12-3h.01"/>',
+    archive:'<rect x="4" y="8" width="16" height="13" rx="2"/><path d="M3 3h18v5H3Zm6 9h6"/>',
+    image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 16 5-4 4 4 4-7 5 7"/>',
+    search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>'
+  };
+  function icon(name) { return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${svgPaths[name] || svgPaths.info}</svg>`; }
+  function hydrateIcons(scope = document) { scope.querySelectorAll('[data-icon]').forEach(e => { e.innerHTML = icon(e.dataset.icon); }); }
+  const defaultConfig = () => ({project:'WTS',operation:'OP 10',target:45,baseline:null,operator:'',mode:'continuous',steps:['上料','主轴进给','磨削加工','退刀','下料']});
+  function newSession(config = defaultConfig(), n = 1) { return {id:id(),name:`测量 ${String(n).padStart(2,'0')}`,config:structuredClone(config),records:[],nextNumber:1,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}; }
+  let state = {schema:'ct-studio',version:1,sessions:[],activeId:'',theme:'light',sound:false,showDemo:true};
+  let recoveryMessage = '';
+  function validConfig(c) {
+    return c && typeof c.project === 'string' && c.project.trim() && c.project.length <= 120 && typeof c.operation === 'string' && c.operation.length <= 120 && finite(c.target) && c.target > 0 && c.target <= 86400 && (c.baseline === null || c.baseline === undefined || finite(c.baseline) && c.baseline > 0 && c.baseline <= 86400) && ['continuous','single','steps'].includes(c.mode) && Array.isArray(c.steps) && c.steps.length > 0 && c.steps.length <= 12 && c.steps.every(v => typeof v === 'string' && v.trim() && v.length <= 60);
+  }
+  function validRecord(r) {
+    return r && typeof r.id === 'string' && r.id.length < 200 && finite(r.ct) && r.ct > 0 && r.ct <= 86400 && Number.isSafeInteger(r.seq) && r.seq > 0 && typeof r.at === 'string' && !isNaN(Date.parse(r.at)) && typeof r.excluded === 'boolean' && typeof r.note === 'string' && r.note.length <= 2000 && Array.isArray(r.steps) && r.steps.length <= 12 && r.steps.every(s => s && typeof s.name === 'string' && s.name.length <= 60 && finite(s.seconds) && s.seconds > 0);
+  }
+  function validSession(s) {
+    return s && typeof s.id === 'string' && typeof s.name === 'string' && s.name.length <= 200 && validConfig(s.config) && Array.isArray(s.records) && s.records.length <= 10000 && s.records.every(validRecord) && new Set(s.records.map(r => r.id)).size === s.records.length;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) {
+      if (saved.schema !== 'ct-studio' || saved.version !== 1 || !Array.isArray(saved.sessions) || !saved.sessions.length || !saved.sessions.every(validSession)) throw Error('数据格式无效');
+      state = saved; state.theme = state.theme === 'dark' ? 'dark' : 'light'; state.sound = !!state.sound; state.showDemo = !!state.showDemo;
+      if (!state.sessions.some(s => s.id === state.activeId)) state.activeId = state.sessions[0].id;
+    }
+  } catch (e) { recoveryMessage = '本地记录未能读取。可导入已有 JSON 备份；当前使用新批次。'; }
+  if (!state.sessions.length) { const s = newSession(); state.sessions.push(s); state.activeId = s.id; }
+  const active = () => state.sessions.find(s => s.id === state.activeId);
+  const demoConfig = {...defaultConfig(),baseline:48.5};
+  const demoValues = [43.12,42.45,41.88,42.74,41.36,40.82,42.15,43.06,41.74,42.53,40.95,41.28,42.64,45.92,42.11,41.59,40.67,41.83,42.27,43.14,41.92,42.08,41.47,41.26];
+  const demoRecords = demoValues.map((ct,i) => {
+    const parts = [.128 + (i % 3)*.002, .081, .602 - (i % 3)*.002, .084];
+    const durations = parts.map(p => Number((ct*p).toFixed(4))); durations.push(Number((ct-durations.reduce((s,v) => s+v,0)).toFixed(4)));
+    return {id:'demo-'+i,seq:i+1,ct,at:new Date(Date.UTC(2026,11,4,1,0,0) + i*44000).toISOString(),excluded:false,note:i===13?'示例：上料等待':'',steps:demoConfig.steps.map((name,j) => ({name,seconds:durations[j]}))};
+  });
+  const currentConfig = () => state.showDemo ? demoConfig : active().config;
+  const currentRecords = () => state.showDemo ? demoRecords : active().records;
+  let timer = {status:'idle',totalMs:0,anchor:0,marks:[],stepAtMs:0};
+  let timerRaf = 0, lastPaint = 0, lastAction = -Infinity, chartFrame = 0, resizeTimeout = 0, focusType = null, editingId = null;
+  let toastTimeout = 0, toastAction = null, confirmAction = null, beforePrintTheme = null, soundContext = null;
+  let view = 'timer';
+  function elapsed(now = performance.now()) { return Math.min(86400000,timer.totalMs + (timer.status === 'running' ? Math.max(0,now-timer.anchor) : 0)); }
+  try {
+    const savedClock = JSON.parse(localStorage.getItem(CLOCK_KEY) || 'null');
+    if (savedClock?.sessionId === state.activeId && finite(savedClock.totalMs) && savedClock.totalMs > 0 && savedClock.totalMs <= 86400000 && Array.isArray(savedClock.marks) && savedClock.marks.length < active().config.steps.length && savedClock.marks.every((m,i) => m.name === active().config.steps[i] && finite(m.seconds) && m.seconds > 0)) {
+      timer = {status:'paused',totalMs:savedClock.totalMs,anchor:0,marks:savedClock.marks,stepAtMs:finite(savedClock.stepAtMs) ? savedClock.stepAtMs : 0};
+      if (timer.stepAtMs > timer.totalMs || timer.stepAtMs < 0) timer = {status:'idle',totalMs:0,anchor:0,marks:[],stepAtMs:0};
+      else {state.showDemo = false;recoveryMessage='已恢复未完成的计时，当前已暂停。点击继续即可。';}
+    }
+  } catch (e) { /* The last completed records are stored separately from the clock. */ }
+  function showToast(message, actionLabel = '', action = null, duration = 4200) {
+    const modal = $$('dialog[open]').at(-1); (modal || document.body).append($('#toast'));
+    $('#toast-text').textContent = message; $('#toast-action').hidden = !actionLabel; $('#toast-action').textContent = actionLabel;
+    toastAction = action; $('#toast').hidden = false; clearTimeout(toastTimeout); toastTimeout = setTimeout(() => {$('#toast').hidden = true;},duration);
+  }
+  function saveClock() {
+    try { localStorage.setItem(CLOCK_KEY,JSON.stringify({sessionId:state.activeId,totalMs:elapsed(),marks:timer.marks,stepAtMs:timer.stepAtMs,status:timer.status,savedAt:Date.now()})); return true; }
+    catch(e) { savedStatus(false); return false; }
+  }
+  function savedStatus(ok) {
+    const status = $('#save-status'); status.classList.toggle('error',!ok); status.innerHTML = `<i></i>${ok?'已本地保存':'保存受限，请导出备份'}`;
+    status.dataset.tip = ok ? '正式测量保存在此浏览器，可导出 JSON 备份' : '浏览器禁止存储或存储空间不足。数据仍在当前页面，请及时导出。';
+  }
+  function persist() {
+    active().updatedAt = new Date().toISOString();
+    try {localStorage.setItem(KEY,JSON.stringify(state)); savedStatus(saveClock()); return true;}
+    catch(e) {savedStatus(false);showToast('浏览器本地保存受限，请导出 JSON 备份。');return false;}
+  }
+  function playSound() {
+    if (!state.sound) return;
+    try {soundContext ||= new (window.AudioContext || window.webkitAudioContext)(); if (soundContext.state==='suspended') soundContext.resume(); const osc=soundContext.createOscillator(), gain=soundContext.createGain(); osc.type='sine';osc.frequency.value=890;gain.gain.setValueAtTime(.08,soundContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,soundContext.currentTime+.07);osc.connect(gain);gain.connect(soundContext.destination);osc.start();osc.stop(soundContext.currentTime+.08);} catch(e) { /* Optional feedback never blocks the measurement. */ }
+  }
+  function nextSeq() {return Math.max(Number.isSafeInteger(active().nextNumber)?active().nextNumber:1,active().records.reduce((m,r) => Math.max(m,r.seq),0)+1);}
+  function actualMode() {return active().config.mode;}
+  function switchToReal(announce = true) {
+    if (!state.showDemo) return;
+    state.showDemo = false;
+    if (announce) showToast('已进入正式测量，示例数据不会计入结果。');
+  }
+  function resetClock() {
+    cancelAnimationFrame(timerRaf);timerRaf=0;timer={status:'idle',totalMs:0,anchor:0,marks:[],stepAtMs:0};saveClock();renderTimer();
+  }
+  function begin() {
+    if(active().records.length>=10000){showToast('当前批次已达到 10000 条，请在设置中新建测量批次。');return;}
+    if(elapsed()>=86400000){showToast('本次循环已达到 24 小时，请先记录或归零。');return;}
+    switchToReal();timer.anchor=performance.now();timer.status='running';persist();renderAll();tick();
+  }
+  function pause(automatic = false) {
+    if (timer.status!=='running') return;
+    timer.totalMs=elapsed();timer.status='paused';timer.anchor=0;cancelAnimationFrame(timerRaf);timerRaf=0;saveClock();renderTimer();
+    if (automatic) showToast('离开页面时已自动暂停。返回后点击继续计时。', '', null, 6000);
+  }
+  function appendRecord(ct, steps = []) {
+    const record={id:id(),seq:nextSeq(),ct:Number(ct.toFixed(4)),at:new Date().toISOString(),excluded:false,note:'',steps,source:'stopwatch'};
+    active().nextNumber=record.seq+1;active().records.push(record);return record;
+  }
+  function recordLap() {
+    if (timer.status==='idle') return;
+    if(active().records.length>=10000){pause();showToast('当前批次已达到 10000 条，请在设置中新建测量批次。');return;}
+    const now=performance.now(), ms=elapsed(now), running=timer.status==='running';
+    if (ms<50) return;
+    let record;
+    if (actualMode()==='steps') {
+      const delta=ms-timer.stepAtMs;
+      if (delta<50) return;
+      const name=active().config.steps[timer.marks.length];
+      timer.marks.push({name,seconds:Number((delta/1000).toFixed(4))});timer.stepAtMs=ms;
+      if (timer.marks.length<active().config.steps.length) {playSound();saveClock();renderTimer();return;}
+      record=appendRecord(ms/1000,structuredClone(timer.marks));
+    } else record=appendRecord(ms/1000);
+    if (actualMode()==='single' || !running) resetClock();
+    else {timer.totalMs=0;timer.anchor=now;timer.marks=[];timer.stepAtMs=0;}
+    playSound();persist();renderAll();
+    showToast(`已记录第 ${record.seq} 次 · ${fmt(record.ct)} s`, '', null, 2000);
+  }
+  function primaryAction() {
+    const now=performance.now(); if(now-lastAction<180)return;lastAction=now;
+    if (timer.status==='running') recordLap(); else begin();
+  }
+  function undo() {
+    if (state.showDemo) {showToast('示例数据不可修改；开始测量后可以撤销记录。');return;}
+    if (timer.marks.length) {
+      const removed=timer.marks.pop(); timer.stepAtMs=timer.marks.reduce((sum,m)=>sum+m.seconds*1000,0);saveClock();renderTimer();showToast(`已撤销「${removed.name}」，该段用时合回当前步骤。`);return;
+    }
+    const session=active(), record=session.records.pop();if(!record)return;
+    persist();renderAll();showToast(`已撤销第 ${record.seq} 次记录，当前计时保持不变。`,'恢复',()=>{if(!session.records.some(r=>r.id===record.id)){session.records.push(record);session.records.sort((a,b)=>a.seq-b.seq);persist();renderAll();showToast('记录已恢复。');}});
+  }
+  function renderTimer(now=performance.now()) {
+    const ms=elapsed(now),centiseconds=Math.floor(ms/10),minutes=Math.floor(centiseconds/6000),seconds=Math.floor(centiseconds/100)%60,fraction=centiseconds%100;
+    $('#timer-value').innerHTML=`${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}<span>.${String(fraction).padStart(2,'0')}</span>`;
+    $('#timer-value').classList.toggle('long',minutes>=100);
+    const config=active().config,mode=config.mode,target=config.target;
+    $('#ring-progress').style.strokeDashoffset=String(100-Math.min(100,ms/(target*1000)*100));
+    $('#timer-ring').classList.toggle('over-target',ms>target*1000);
+    $('#timer-status').textContent={idle:'待开始',running:'计时中',paused:'已暂停'}[timer.status];$('#timer-status').className='state-tag '+timer.status;
+    $('#cycle-label').textContent=`${timer.status==='idle'?'准备记录':'当前循环'} · 第 ${String(nextSeq()).padStart(2,'0')} 次`;
+    $('#target-tag').innerHTML=`目标 CT <strong>${fmt(target)} s</strong>`;
+    $('#primary-label').textContent=timer.status==='idle'?'开始测量':timer.status==='paused'?'继续计时':mode==='steps'?`记录「${config.steps[timer.marks.length]}」`:'记录 CT';
+    const primaryIcon=$('#primary-btn [data-icon]');const requestedIcon=timer.status==='running'?'flag':'play';if(primaryIcon.dataset.icon!==requestedIcon){primaryIcon.dataset.icon=requestedIcon;primaryIcon.innerHTML=icon(requestedIcon);}
+    $('#pause-label').textContent=timer.status==='paused'?(mode==='steps'?'记录步骤':'记录本次'):'暂停';
+    $('#pause-btn').disabled=timer.status==='idle';$('#reset-btn').disabled=timer.status==='idle';
+    $('#undo-btn').disabled=state.showDemo || (!active().records.length&&!timer.marks.length);
+    $('#demo-toggle').disabled=timer.status!=='idle';
+    $('#timer-hint').textContent=state.showDemo?'开始测量后，自动切换到你的真实数据。':timer.status==='paused'?'暂停期间不累计时间，点击继续或记录本次。':mode==='steps'?'依次记录每个步骤，最后一步自动完成一个循环。':mode==='single'?'点击记录后结束本次；下一次需重新开始。':'每完成一个循环按一次，下一循环立即开始。';
+    $$('.mode-switch button').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode);b.disabled=timer.status!=='idle';});
+    $('#measure-pane').classList.toggle('steps-mode',mode==='steps');$('#step-progress').hidden=mode!=='steps';
+    if (mode==='steps') {
+      $('#step-progress').innerHTML=`<div class="step-current"><span>${esc(config.steps[timer.marks.length])}</span><span>本步骤 ${fmt(Math.max(0,ms-timer.stepAtMs)/1000)} s</span></div><div class="step-pills">${config.steps.map((name,i)=>`<span class="step-pill ${i<timer.marks.length?'done':i===timer.marks.length?'current':''}">${i<timer.marks.length?'✓ ':''}${esc(name)}${i<timer.marks.length?' '+fmt(timer.marks[i].seconds)+'s':''}</span>`).join('')}</div>`;
+    }
+  }
+  function tick(now=performance.now()) {
+    if(timer.status!=='running')return;
+    if(now-lastPaint>=32){paintClockOnly(now);lastPaint=now;}
+    timerRaf=requestAnimationFrame(tick);
+  }
+  function paintClockOnly(now) {
+    const ms=elapsed(now),cs=Math.floor(ms/10),m=Math.floor(cs/6000),s=Math.floor(cs/100)%60;
+    $('#timer-value').innerHTML=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}<span>.${String(cs%100).padStart(2,'0')}</span>`;$('#timer-value').classList.toggle('long',m>=100);
+    $('#ring-progress').style.strokeDashoffset=String(100-Math.min(100,ms/(active().config.target*1000)*100));$('#timer-ring').classList.toggle('over-target',ms>active().config.target*1000);
+    if(actualMode()==='steps'){const el=$('.step-current>span:last-child');if(el)el.textContent=`本步骤 ${fmt(Math.max(0,ms-timer.stepAtMs)/1000)} s`;}
+    if(ms>=86400000){pause();showToast('本次循环达到 24 小时，计时已暂停。请记录或归零。');}
+  }
+  function renderAll() {
+    const config=currentConfig(),records=currentRecords(),s=CTCharts.stats(records,config);
+    $('#demo-toggle').classList.toggle('is-demo',state.showDemo);$('#demo-toggle').setAttribute('aria-pressed',state.showDemo);$('#demo-text').textContent=state.showDemo?'示例演示':'实测数据';
+    $('#project-chip').textContent=active().config.project;$('#operation-chip').textContent=active().config.operation;$('#session-chip').textContent=active().name;
+    $('#project-chip').title=active().config.project;$('#operation-chip').title=active().config.operation;
+    $('#data-source').textContent=state.showDemo?'示例数据':'实测数据';$('#data-source').classList.toggle('live',!state.showDemo);
+    $('#kpi-mean').innerHTML=num(s.mean,'s');$('#kpi-count').innerHTML=num(s.n,'次',0);$('#kpi-pass').innerHTML=num(s.passRate,'%',1);$('#kpi-sd').innerHTML=num(s.sd,'s');
+    $('#kpi-mean-foot').textContent=s.n?`最短 ${fmt(s.min)} · 最长 ${fmt(s.max)} s`:'完成一个循环后生成统计';
+    $('#kpi-count-foot').textContent=`累计 ${s.total} 次 · 剔除 ${s.excluded} 次`;
+    $('#kpi-pass-foot').textContent=`目标 ≤ ${fmt(config.target)} s`;
+    $('#kpi-sd-foot').textContent=s.sd===null?'至少需要 2 个有效样本':`变异系数 CV ${fmt(s.cv,1)}%`;
+    $('#mini-count').innerHTML=num(s.n,'次',0);$('#mini-mean').innerHTML=num(s.mean,'s');
+    $('#recent-source').textContent=state.showDemo?'示例数据':'最新 3 次';
+    $('#recent-list').innerHTML=records.length?records.slice(-3).reverse().map(r=>`<div class="recent-row"><span># ${String(r.seq).padStart(2,'0')}${r.excluded?' · 已剔除':''}</span><strong>${fmt(r.ct)} <small style="color:var(--muted)">s</small></strong><small class="${r.ct>config.target?'slow':''}">${r.ct>config.target?'+':'−'}${fmt(Math.abs(r.ct-config.target))} s</small></div>`).join(''):'<div class="empty-recent">还没有测量记录<br>开始计时，让数据说话。</div>';
+    $('#record-count').textContent=records.length;$('#records-body').innerHTML=recordRows(records.slice(-80).reverse());
+    $('#report-caption').textContent=state.showDemo?'演示样本仅用于体验界面；开始测量自动切换。':`${config.project} / ${config.operation} · ${active().name} · 统计已剔除 ${s.excluded} 条`;
+    renderTimer();scheduleCharts();if($('#all-records-dialog').open)renderAllRecords();
+  }
+  function recordRows(records) {
+    const config=currentConfig();
+    if(!records.length)return '<tr><td colspan="6" class="table-empty">完成计次或补录数据后，记录将在这里出现。</td></tr>';
+    return records.map(r=>`<tr class="record-row ${r.excluded?'excluded':''}" data-record="${esc(r.id)}"><td># ${String(r.seq).padStart(2,'0')}</td><td class="ct-cell">${fmt(r.ct)}</td><td class="${r.ct>config.target?'delta-bad':'delta-good'}">${r.ct>config.target?'+':'−'}${fmt(Math.abs(r.ct-config.target))} s</td><td title="${esc(new Date(r.at).toLocaleString('zh-CN'))}">${localTime(r.at)}</td><td title="${esc(r.note)}"><span class="record-state ${r.excluded?'':r.ct>config.target?'over':'valid'}">${r.excluded?'已剔除':r.ct>config.target?'超目标':'目标内'}</span><span class="record-note">${esc(r.note||'—')}</span></td><td><button class="row-edit" data-edit="${esc(r.id)}" aria-label="编辑第 ${r.seq} 次记录">${icon('edit')}</button></td></tr>`).join('');
+  }
+  function scheduleCharts() {if(chartFrame)return;chartFrame=requestAnimationFrame(()=>{chartFrame=0;renderCharts();});}
+  function chartSize(el) {const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {width:Math.max(200,r.width-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)),height:Math.max(100,r.height-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))};}
+  const chartTitles={trend:'CT 波动趋势',histogram:'节拍分布',steps:'步骤时间构成',box:'离散与异常',comparison:'参考基准对比',capacity:'理论小时产能'};
+  function renderCharts() {
+    const r=currentRecords(),c=currentConfig();
+    if($('#report-pane').getBoundingClientRect().width>0)Object.keys(chartTitles).forEach(type=>{const el=$('#chart-'+type);el.innerHTML=CTCharts.render(type,r,c,chartSize(el));});
+    if($('#focus-dialog').open&&focusType)renderFocus();
+  }
+  function renderFocus() {
+    const r=currentRecords(),c=currentConfig(),s=CTCharts.stats(r,c);
+    $('#focus-title').textContent=chartTitles[focusType];$('#focus-context').textContent=`${c.project} / ${c.operation} · ${state.showDemo?'示例演示':active().name}`;
+    $('#focus-stats').innerHTML=`<span>有效样本 <strong>${s.n}</strong></span><span>均值 <strong>${fmt(s.mean)} s</strong></span><span>最短 <strong>${fmt(s.min)} s</strong></span><span>最长 <strong>${fmt(s.max)} s</strong></span>`;
+    $('#focus-chart').innerHTML=CTCharts.render(focusType,r,c,chartSize($('#focus-chart')));
+    $('#focus-description').textContent=CTCharts.descriptions[focusType];$('#focus-source').textContent=state.showDemo?'示例数据':'当前批次 · 实测数据';
+    $('#chart-export').disabled=!$('#focus-chart svg');
+  }
+  function renderAllRecords() {
+    const q=$('#record-search').value.trim().toLowerCase(),rows=currentRecords().filter(r=>!q||String(r.seq).includes(q)||r.note.toLowerCase().includes(q));
+    $('#all-records-body').innerHTML=recordRows(rows.slice().reverse());$('#all-records-summary').textContent=`显示 ${rows.length} / ${currentRecords().length} 条记录`;
+  }
+  function openDialog(name) {
+    hideTooltip();const d=$('#'+name);if(!d.open)d.showModal(); d.append($('#tooltip')); if(!$('#toast').hidden)d.append($('#toast'));return d;
+  }
+  function closeDialog(name) {const d=$('#'+name);if(d.open)d.close();hideTooltip();const remaining=$$('dialog[open]').at(-1);(remaining||document.body).append($('#tooltip'));(remaining||document.body).append($('#toast'));}
+  function switchView(next) {
+    view=next;$('#workspace').classList.toggle('report-active',next==='reports');$('#workspace').classList.toggle('measure-return',next==='timer');
+    $('#nav-timer').classList.toggle('active',next==='timer');$('#nav-reports').classList.toggle('active',next==='reports');
+    $('#nav-timer').setAttribute('aria-current',next==='timer'?'page':'false');$('#nav-reports').setAttribute('aria-current',next==='reports'?'page':'false');
+    if(matchMedia('(max-width:900px)').matches)window.scrollTo({top:0,behavior:'instant'});hideTooltip();scheduleCharts();
+  }
+  function toggleTheme() {state.theme=state.theme==='dark'?'light':'dark';applyTheme();persist();}
+  function applyTheme() {
+    document.documentElement.dataset.theme=state.theme;document.querySelector('meta[name="theme-color"]').content=state.theme==='dark'?'#0e1720':'#f2f5f8';
+    const e=$('#theme-toggle [data-icon]');e.dataset.icon=state.theme==='dark'?'sun':'moon';e.innerHTML=icon(e.dataset.icon);$('#theme-toggle').setAttribute('aria-label',state.theme==='dark'?'切换日间模式':'切换夜间模式');
+  }
+  function fillSettings() {
+    const c=active().config;$('#session-select').innerHTML=state.sessions.map(s=>`<option value="${esc(s.id)}" ${s.id===state.activeId?'selected':''}>${esc(s.name)} · ${esc(s.config.project)} / ${esc(s.config.operation)} · ${s.records.length} 次</option>`).join('');
+    $('#project-input').value=c.project;$('#operation-input').value=c.operation;$('#target-input').value=c.target;$('#baseline-input').value=c.baseline||'';$('#operator-input').value=c.operator||'';$('#mode-input').value=c.mode;$('#steps-input').value=c.steps.join('\n');$('#sound-input').checked=state.sound;$('#settings-error').textContent='';
+  }
+  function openSettings() {fillSettings();openDialog('settings-dialog');}
+  function idleForSettings() {
+    if(timer.status==='idle')return true;
+    $('#settings-error').textContent='请先记录当前循环或将当前计时归零，再修改对象、模式或批次。';return false;
+  }
+  function readSettings() {
+    const steps=$('#steps-input').value.split('\n').map(v=>v.trim()).filter(Boolean);
+    const c={project:$('#project-input').value.trim(),operation:$('#operation-input').value.trim(),target:Number($('#target-input').value),baseline:$('#baseline-input').value.trim()?Number($('#baseline-input').value):null,operator:$('#operator-input').value.trim(),mode:$('#mode-input').value,steps};
+    if(!validConfig(c))throw Error('请填写有效的项目、工序与正数 CT；步骤需要 1–12 个，每个不超过 60 字。');
+    if(new Set(steps).size!==steps.length)throw Error('步骤名称请保持唯一，便于对应每段测量数据。');
+    return c;
+  }
+  function openRecord(recordId = null) {
+    if(recordId&&state.showDemo){showToast('这是示例记录。开始正式测量后，可编辑备注和统计状态。');return;}
+    const r=recordId?active().records.find(r=>r.id===recordId):null;if(recordId&&!r)return;editingId=recordId;
+    $('#record-title').textContent=r?`第 ${r.seq} 次测量`:'补录测量';$('#record-ct').value=r?Number(r.ct.toFixed(4)):'';$('#record-ct').step='0.0001';
+    $('#record-ct').readOnly=!!r&&r.source!=='manual';$('#record-excluded').value=r?.excluded?'true':'false';$('#record-note').value=r?.note||'';$('#record-at').textContent=r?`${shortDate(r.at)} ${localTime(r.at)}`:'手动录入 · 秒';$('#record-error').textContent='';
+    $('#record-step-detail').innerHTML=r?.steps?.length?'<p>实测 CT 只读。已记录步骤：</p>'+r.steps.map(s=>`<div><span>${esc(s.name)}</span><strong>${fmt(s.seconds)} s</strong></div>`).join(''):r&&r.source!=='manual'?'<p>保留原始计时数值；可修改备注或选择剔除。</p>':'<p>补录记录不含步骤拆分；可用于总 CT 分析。</p>';
+    openDialog('record-dialog');if(!r)setTimeout(()=>$('#record-ct').focus(),50);
+  }
+  function askConfirm(title,copy,label,action) {
+    confirmAction=action;$('#confirm-title').textContent=title;$('#confirm-copy').textContent=copy;$('#confirm-ok').textContent=label;openDialog('confirm-dialog');
+  }
+  function download(blob,filename) {
+    const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=filename;a.style.display='none';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  const filenameBase=()=>`CT_${currentConfig().project}_${currentConfig().operation}_${state.showDemo?'示例':'实测'}_${new Date().toLocaleDateString('en-CA')}`.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_');
+  function openExport() {
+    const c=currentConfig(),s=CTCharts.stats(currentRecords(),c);$('#export-source').textContent=`${state.showDemo?'当前为示例数据':'当前为正式测量'} · ${c.project} / ${c.operation} · ${s.n} 个有效样本`;openDialog('export-dialog');
+  }
+  function exportData(type) {
+    const r=currentRecords(),c={...currentConfig(),isDemo:state.showDemo},s=CTCharts.stats(r,c);
+    try {
+      if(type==='xlsx')download(CTExport.xlsx(r,c,s),filenameBase()+'.xlsx');
+      if(type==='csv')download(CTExport.csv(r,c),filenameBase()+'.csv');
+      if(type==='json'){
+        const backup={schema:'ct-studio',version:1,appVersion:VERSION,exportedAt:new Date().toISOString(),sessions:state.sessions,activeId:state.activeId};
+        download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'}),`CT_Studio_Backup_${new Date().toISOString().slice(0,10)}.json`);
+      }
+      closeDialog('export-dialog');
+      if(type==='pdf'){preparePrint();setTimeout(()=>window.print(),160);}else showToast(type==='json'?'已导出全部正式测量批次的备份。':'已生成导出文件。');
+    }catch(e){showToast('导出失败：'+e.message);}
+  }
+  async function importFile(file) {
+    if(!file)return;
+    if(timer.status!=='idle'){showToast('请先完成或归零当前计时，再导入备份。');return;}
+    if(file.size>15*1024*1024){showToast('备份超过 15 MB，请拆分批次后再导入。');return;}
+    try {
+      const data=JSON.parse(await file.text());
+      if(data.schema!=='ct-studio'||data.version!==1||!Array.isArray(data.sessions)||data.sessions.length<1||!data.sessions.every(validSession))throw Error('文件不是受支持的 CT Studio 备份，或其中数据不完整。');
+      if(timer.status!=='idle')throw Error('计时已开始，请结束当前循环后再次导入。');
+      const imported=data.sessions.map(s=>({...s,id:id(),name:s.name+' · 导入',config:{...s.config,baseline:s.config.baseline??null},records:s.records.map(r=>({...r,id:id()}))}));
+      state.sessions.push(...imported);state.activeId=imported[0].id;state.showDemo=false;resetClock();persist();renderAll();closeDialog('export-dialog');showToast(`已导入 ${imported.length} 个批次，原有记录已保留。`);
+    }catch(e){showToast('导入失败：'+e.message,'',null,6500);}
+  }
+  async function exportChartPng() {
+    const source=$('#focus-chart svg');if(!source)return;const button=$('#chart-export');button.disabled=true;
+    try {
+      const clone=source.cloneNode(true),srcEls=[source,...source.querySelectorAll('*')],dstEls=[clone,...clone.querySelectorAll('*')];
+      const props=['fill','stroke','color','font-family','font-size','font-weight','opacity','fill-opacity','stroke-opacity','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','text-anchor'];
+      srcEls.forEach((el,i)=>{const style=getComputedStyle(el);props.forEach(p=>{const v=style.getPropertyValue(p);if(v)dstEls[i].style.setProperty(p,v);});dstEls[i].removeAttribute('tabindex');dstEls[i].removeAttribute('data-tip');});
+      const vb=source.viewBox.baseVal,w=1800,h=Math.round(1800*vb.height/vb.width),header=130,footer=65;clone.setAttribute('width',String(w));clone.setAttribute('height',String(h));clone.style.width=w+'px';clone.style.height=h+'px';
+      const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),img=new Image();
+      try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('图表渲染未完成，请重试一次。'));img.src=url;});
+        const canvas=document.createElement('canvas');canvas.width=w+80;canvas.height=h+header+footer;const ctx=canvas.getContext('2d');const styles=getComputedStyle(document.documentElement);ctx.fillStyle=styles.getPropertyValue('--surface').trim();ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle=styles.getPropertyValue('--ink').trim();ctx.font='600 34px system-ui, sans-serif';ctx.fillText(chartTitles[focusType],45,50);ctx.font='22px system-ui, sans-serif';ctx.fillStyle=styles.getPropertyValue('--muted').trim();const c=currentConfig();ctx.fillText(`${c.project} / ${c.operation} · ${state.showDemo?'示例数据':'实测数据'} · ${CTCharts.stats(currentRecords(),c).n} 个有效样本`,45,90);ctx.drawImage(img,40,header,w,h);ctx.font='18px system-ui, sans-serif';ctx.fillText(`CT Studio 1.0  ·  ${new Date().toLocaleString('zh-CN')}`,45,canvas.height-25);
+        const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('无法生成 PNG。')),'image/png'));download(png,filenameBase()+'_'+chartTitles[focusType]+'.png');showToast('图表 PNG 已生成。');
+      }finally{URL.revokeObjectURL(url);}
+    }catch(e){showToast('图表导出失败：'+e.message);}finally{button.disabled=false;}
+  }
+  function preparePrint() {
+    if(timer.status==='running')pause();
+    if(beforePrintTheme===null)beforePrintTheme=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light';
+    const c=currentConfig(),r=currentRecords(),s=CTCharts.stats(r,c);
+    $('#print-summary').innerHTML=`<h2>CT Studio · 测量记录</h2><p>${esc(c.project)} / ${esc(c.operation)} · ${state.showDemo?'示例数据':esc(active().name)}<br>有效 ${s.n} 次 / 总计 ${s.total} 次；目标 ${fmt(c.target)} s；平均 ${fmt(s.mean)} s；样本标准差 ${fmt(s.sd)} s。<br>理论产能按单件循环计算，未计停机、换型和质量损失。参考对比使用手动参考值，不代表已验证的改善收益。</p><table><thead><tr><th>序号</th><th>CT / s</th><th>时间</th><th>状态</th><th>步骤 / s</th><th>备注</th></tr></thead><tbody>${r.map(v=>`<tr><td>${v.seq}</td><td>${fmt(v.ct)}</td><td>${esc(new Date(v.at).toLocaleString('zh-CN'))}</td><td>${v.excluded?'已剔除':v.ct>c.target?'超目标':'目标内'}</td><td>${v.steps.map(t=>esc(t.name)+': '+fmt(t.seconds)).join(' / ')}</td><td>${esc(v.note)}</td></tr>`).join('')}</tbody></table>`;
+    Object.keys(chartTitles).forEach(t=>{const el=$('#chart-'+t);el.innerHTML=CTCharts.render(t,r,c,{width:t==='trend'?1000:480,height:180});});
+  }
+  function restoreAfterPrint() {if(beforePrintTheme!==null){document.documentElement.dataset.theme=beforePrintTheme;beforePrintTheme=null;}scheduleCharts();}
+  let tooltipTarget=null,tooltipTouch=false;
+  function hideTooltip(){tooltipTarget=null;$('#tooltip').hidden=true;}
+  function showTooltip(el,x,y,touch=false) {
+    const text=el?.dataset.tip;if(!text)return;const tip=$('#tooltip'),modal=el.closest('dialog[open]');(modal||document.body).append(tip);tooltipTarget=el;tooltipTouch=touch;tip.textContent=text;tip.hidden=false;
+    const r=tip.getBoundingClientRect(),width=window.innerWidth,height=window.innerHeight;let left=x+13,top=y+15;if(left+r.width>width-10)left=x-r.width-12;if(top+r.height>height-10)top=y-r.height-12;
+    tip.style.left=Math.max(10,Math.min(width-r.width-10,left))+'px';tip.style.top=Math.max(10,Math.min(height-r.height-10,top))+'px';
+  }
+  function focusChart(type) {
+    focusType=type;openDialog('focus-dialog');renderFocus();
+  }
+  $('#primary-btn').addEventListener('click',primaryAction);
+  $('#pause-btn').addEventListener('click',()=>{if(timer.status==='running')pause();else recordLap();});
+  $('#undo-btn').addEventListener('click',undo);
+  $('#reset-btn').addEventListener('click',()=>askConfirm('当前计时归零？','当前未完成的循环和步骤将被清除，已完成的测量记录会保留。','确认归零',()=>{resetClock();persist();showToast('当前计时已归零，测量记录已保留。');}));
+  $('#confirm-cancel').addEventListener('click',()=>closeDialog('confirm-dialog'));
+  $('#confirm-ok').addEventListener('click',()=>{const action=confirmAction;confirmAction=null;closeDialog('confirm-dialog');action?.();});
+  $('#toast-action').addEventListener('click',()=>{const action=toastAction;$('#toast').hidden=true;toastAction=null;action?.();});
+  $('#demo-toggle').addEventListener('click',()=>{if(timer.status!=='idle')return;state.showDemo=!state.showDemo;persist();renderAll();showToast(state.showDemo?'正在展示示例数据，正式测量记录已保留。':'已切换到你的正式测量数据。');});
+  $('#settings-btn').addEventListener('click',openSettings);$('#edit-context').addEventListener('click',openSettings);
+  $('#theme-toggle').addEventListener('click',toggleTheme);$('#settings-theme').addEventListener('click',toggleTheme);
+  $('#help-btn').addEventListener('click',()=>openDialog('help-dialog'));
+  $('#export-btn').addEventListener('click',openExport);$('#chart-export').addEventListener('click',exportChartPng);
+  $('#manual-add').addEventListener('click',()=>openRecord());
+  $('#records-all').addEventListener('click',()=>{$('#record-search').value='';renderAllRecords();openDialog('all-records-dialog');});
+  $('#record-search').addEventListener('input',renderAllRecords);
+  $$('.mode-switch [data-mode]').forEach(b=>b.addEventListener('click',()=>{if(timer.status!=='idle')return;switchToReal(false);active().config.mode=b.dataset.mode;persist();renderAll();}));
+  $('#settings-form').addEventListener('submit',e=>{
+    e.preventDefault();if(!idleForSettings())return;
+    try {const c=readSettings();active().config=c;state.sound=$('#sound-input').checked;switchToReal(false);persist();renderAll();closeDialog('settings-dialog');showToast('测量设置已保存。');}catch(err){$('#settings-error').textContent=err.message;}
+  });
+  $('#session-select').addEventListener('change',()=>{if(!idleForSettings()){$('#session-select').value=state.activeId;return;}state.activeId=$('#session-select').value;state.showDemo=false;resetClock();fillSettings();persist();renderAll();});
+  $('#new-session').addEventListener('click',()=>{
+    if(!idleForSettings())return;
+    try {if(state.sessions.length>=200)throw Error('最多保存 200 个批次。请导出备份。');const s=newSession(readSettings(),state.sessions.length+1);state.sessions.push(s);state.activeId=s.id;state.showDemo=false;state.sound=$('#sound-input').checked;resetClock();persist();renderAll();closeDialog('settings-dialog');showToast(`已新建${s.name}，之前的批次仍可在设置中打开。`);}catch(e){$('#settings-error').textContent=e.message;}
+  });
+  $('#record-form').addEventListener('submit',e=>{
+    e.preventDefault();const value=Number($('#record-ct').value);
+    if(!finite(value)||value<=0||value>86400){$('#record-error').textContent='请输入 0.01–86400 秒之间的 CT。';return;}
+    switchToReal(false);let r=editingId?active().records.find(r=>r.id===editingId):null;
+    if(!r){if(active().records.length>=10000){$('#record-error').textContent='当前批次已达到 10000 条，请新建测量批次。';return;}r={id:id(),seq:nextSeq(),ct:value,at:new Date().toISOString(),excluded:false,note:'',steps:[],source:'manual'};active().nextNumber=r.seq+1;active().records.push(r);}
+    else if(r.source==='manual')r.ct=value;
+    r.excluded=$('#record-excluded').value==='true';r.note=$('#record-note').value.trim();persist();renderAll();closeDialog('record-dialog');showToast('测量记录已保存。');
+  });
+  $('#import-btn').addEventListener('click',()=>$('#import-input').click());
+  $('#import-input').addEventListener('change',async e=>{await importFile(e.target.files[0]);e.target.value='';});
+  $$('[data-export]').forEach(b=>b.addEventListener('click',()=>exportData(b.dataset.export)));
+  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeDialog(b.dataset.close)));
+  $$('dialog').forEach(d=>{
+    d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d.id);});
+    d.addEventListener('close',()=>{hideTooltip();const parent=$$('dialog[open]').at(-1)||document.body;parent.append($('#tooltip'));parent.append($('#toast'));});
+  });
+  let ignoreClickUntil=0;
+  document.addEventListener('click',e=>{if(performance.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+  document.addEventListener('click',e=>{
+    const focus=e.target.closest('[data-focus]');if(focus){focusChart(focus.dataset.focus);return;}
+    const record=e.target.closest('[data-record]');if(record){openRecord(record.dataset.record);return;}
+    const chart=e.target.closest('.chart-card');if(chart&&!e.target.closest('[data-tip]')){focusChart(chart.dataset.chart);return;}
+    const tip=e.target.closest('[data-tip]');if(tip){const r=tip.getBoundingClientRect();showTooltip(tip,e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2,true);}else hideTooltip();
+  });
+  document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest('[data-tip]');if(el)showTooltip(el,e.clientX,e.clientY);});
+  document.addEventListener('pointermove',e=>{if(tooltipTarget&&!tooltipTouch&&e.pointerType!=='touch')showTooltip(tooltipTarget,e.clientX,e.clientY);});
+  document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const el=e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTooltip();});
+  document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){const r=el.getBoundingClientRect();showTooltip(el,r.left+r.width/2,r.bottom);}});
+  document.addEventListener('focusout',hideTooltip);window.addEventListener('scroll',hideTooltip,{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){hideTooltip();return;}
+    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]'))return;
+    if(e.code==='Space'){if(e.target.closest('button')&&e.target.id!=='primary-btn')return;e.preventDefault();primaryAction();}
+    if(e.code==='KeyP'){e.preventDefault();if(timer.status==='running')pause();else if(timer.status==='paused')begin();}
+    if(e.code==='KeyZ'){e.preventDefault();undo();}
+  });
+  $('#nav-timer').addEventListener('click',()=>switchView('timer'));$('#back-to-timer').addEventListener('click',()=>switchView('timer'));
+  $('#nav-reports').addEventListener('click',()=>switchView('reports'));$('#open-reports').addEventListener('click',()=>switchView('reports'));
+  let swipeStart=null,swipeConsumed=false;
+  $('#workspace').addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button>0||!matchMedia('(max-width:900px)').matches||e.target.closest('input,select,textarea,button,.table-scroll')){swipeStart=null;return;}
+    swipeConsumed=false;swipeStart={x:e.clientX,y:e.clientY,t:performance.now(),pointerId:e.pointerId};
+  },{passive:true});
+  $('#workspace').addEventListener('pointermove',e=>{
+    if(!swipeStart||swipeStart.pointerId!==e.pointerId)return;
+    const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+    if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.6){
+      try{$('#workspace').setPointerCapture(e.pointerId);}catch(err){}
+    }
+    if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.6){
+      const next=dx>0&&view==='timer'?'reports':dx<0&&view==='reports'?'timer':null;
+      if(next){swipeConsumed=true;ignoreClickUntil=Infinity;swipeStart=null;switchView(next);}
+    }
+  },{passive:true});
+  $('#workspace').addEventListener('pointerup',e=>{
+    if(!swipeStart||swipeStart.pointerId!==e.pointerId)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y,dt=performance.now()-swipeStart.t;swipeStart=null;
+    if(dt<5000&&Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.6){ignoreClickUntil=performance.now()+450;if(dx>0&&view==='timer')switchView('reports');else if(dx<0&&view==='reports')switchView('timer');}
+  },{passive:true});
+  function finishSwipe(){if(swipeConsumed){ignoreClickUntil=performance.now()+350;swipeConsumed=false;}swipeStart=null;}
+  document.addEventListener('pointerup',()=>{if(swipeConsumed)finishSwipe();},{passive:true});
+  document.addEventListener('pointercancel',finishSwipe,{passive:true});
+  window.addEventListener('blur',finishSwipe);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(timer.status==='running')pause(true);saveClock();}});
+  window.addEventListener('pagehide',()=>{if(timer.status==='running')pause();saveClock();});
+  window.addEventListener('beforeprint',preparePrint);window.addEventListener('afterprint',restoreAfterPrint);
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimeout);resizeTimeout=setTimeout(()=>{hideTooltip();scheduleCharts();},110);},{passive:true});
+  setInterval(()=>{if(timer.status==='running')saveClock();},1000);
+  hydrateIcons();applyTheme();renderAll();
+  if(recoveryMessage)setTimeout(()=>{if(!recoveryMessage.startsWith('已恢复')||timer.status==='paused')showToast(recoveryMessage,'',null,6500);},350);
+  try{localStorage.setItem(KEY+'-probe','1');localStorage.removeItem(KEY+'-probe');}catch(e){savedStatus(false);setTimeout(()=>showToast('此浏览器不允许本地保存，请测量后及时导出备份。'),450);}
+  document.documentElement.dataset.ready='true';
+})();
+</script>
+<script>(() => {
+  'use strict';
+  const button = document.getElementById('pwa-install');
+  const status = document.getElementById('pwa-status');
+  const instructions = document.getElementById('pwa-instructions');
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let promptEvent = null;
+  let cached = false;
+  let updateWaiting = false;
+  let failed = false;
+  const secure = window.isSecureContext && 'serviceWorker' in navigator && location.protocol !== 'file:';
+  function render() {
+    button.textContent = standalone() ? '安装说明' : promptEvent ? '安装 CT Studio' : '添加到桌面';
+    status.textContent = !secure ? '需要 HTTPS（电脑测试可用 localhost）' : updateWaiting ? '新版已准备：结束测量后关闭所有应用窗口再打开' : failed ? '离线缓存未完成，请联网重试' : cached ? '离线缓存已就绪' : '正在准备离线缓存…';
+  }
+  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); promptEvent = event; render(); });
+  window.addEventListener('appinstalled', () => { promptEvent = null; render(); });
+  matchMedia('(display-mode: standalone)').addEventListener?.('change', render);
+  button.addEventListener('click', async () => {
+    if (promptEvent && !standalone()) {
+      const pending = promptEvent; promptEvent = null;
+      try { await pending.prompt(); await pending.userChoice; } catch (_) { instructions.hidden = false; }
+      render();
+      return;
+    }
+    instructions.hidden = !instructions.hidden;
+    instructions.textContent = !secure ? '请将 PWA 文件夹部署到 HTTPS 网站后再安装。电脑本地可通过 localhost 测试；手机访问普通局域网 HTTP 地址不能使用完整离线安装功能。' : standalone() ? '已在独立窗口中运行。离线缓存就绪后可断网使用；请定期导出 JSON 备份。' : ios ? '在 Safari 打开本站 → 分享 → 添加到主屏幕（如有“以网页 App 打开”选项，请开启）→ 添加。' : '在 Chrome / Edge 等支持的浏览器菜单中选择“安装应用”或“添加到主屏幕”。如果没有安装选项，请等待离线缓存就绪并检查浏览器支持情况。';
+  });
+  render();
+  if (!secure) return;
+  // Do not force an update or reload while a measurement may be running.
+  navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'}).then(reg => {
+    function inspectWaiting() { updateWaiting = !!reg.waiting && !!navigator.serviceWorker.controller; render(); }
+    inspectWaiting();
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      worker?.addEventListener('statechange', () => { inspectWaiting(); if (worker.state === 'redundant' && !cached) { failed = true; render(); } });
+    });
+    navigator.serviceWorker.ready.then(() => { cached = true; failed = false; inspectWaiting(); });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { cached = true; failed = false; inspectWaiting(); });
+    window.addEventListener('online', () => reg.update().catch(() => {}));
+  }).catch(() => { failed = true; render(); });
+})();
+</script>
+</body></html>
